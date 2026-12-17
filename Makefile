@@ -1,0 +1,35 @@
+# Works with both the "docker compose" plugin and the separate "docker-compose" command.
+COMPOSE := $(shell docker compose version >/dev/null 2>&1 && echo "docker compose" || echo "docker-compose")
+API_PORT = $(shell sed -n 's/^API_PORT=//p' .env)
+
+.PHONY: help up down logs env install check test test-unit
+help: ## Show the commands
+	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed -E 's/:.*## /\t/' | expand -t 14
+
+up: env ## Start everything
+	$(COMPOSE) up --build --detach --wait api
+	@curl --fail --silent --show-error http://127.0.0.1:$(API_PORT)/health && echo
+
+down: ## Stop everything and keep the data
+	$(COMPOSE) down
+
+logs: ## Follow the logs
+	$(COMPOSE) logs --follow
+
+env:
+	@python3 scripts/make_env.py
+
+install: ## Install the Python packages for local work
+	uv sync --locked
+
+check: ## Formatting, lint and types
+	uv run python -m ruff format --check .
+	uv run python -m ruff check .
+	uv run python -m mypy
+
+test-unit: ## Fast tests, no database
+	uv run python -m pytest tests/unit
+
+test: env ## All tests, with a real PostgreSQL
+	$(COMPOSE) up --detach --wait db
+	REQUIRE_DATABASE=1 uv run python -m pytest
