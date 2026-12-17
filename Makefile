@@ -1,12 +1,26 @@
-# Works with both the "docker compose" plugin and the separate "docker-compose" command.
-COMPOSE := $(shell docker compose version >/dev/null 2>&1 && echo "docker compose" || echo "docker-compose")
-# Kept outside the project: iCloud marks .venv as hidden on a Mac, and Python then skips the app.
+# Optional: keep models, caches and packages on an external disk. Write the path of a settings file in
+# local.mk (Git ignores it), for example:  STORAGE_ENV := /Volumes/MyDisk/rag-env.sh
+-include local.mk
+ifdef STORAGE_ENV
+ifeq ($(wildcard $(STORAGE_ENV)),)
+$(error The external disk is not connected: $(STORAGE_ENV) is missing. Connect it and try again)
+endif
+# Bash loads this file before every command below.
+SHELL := /bin/bash
+export BASH_ENV := $(STORAGE_ENV)
+LOAD = . $(STORAGE_ENV) &&
+else
+# Outside the project, because iCloud marks .venv as hidden on a Mac and Python then skips the app.
 export UV_PROJECT_ENVIRONMENT ?= $(HOME)/.venvs/policy-rag-assistant
+endif
+
+# Works with both the "docker compose" plugin and the separate "docker-compose" command.
+COMPOSE := $(shell $(LOAD) docker compose version >/dev/null 2>&1 && echo "docker compose" || echo "docker-compose")
 API_PORT = $(shell sed -n 's/^API_PORT=//p' .env)
 
-.PHONY: help up down logs env install check test test-unit test-models test-llm index page-check eval-search web-dev test-web demo-data
+.PHONY: help up down logs env install check test test-unit test-models test-llm llm index page-check eval-search web-dev test-web demo-data
 help: ## Show the commands
-	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed -E 's/:.*## /\t/' | expand -t 14
+	@grep -hE '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed -E 's/:.*## /\t/' | expand -t 14
 
 up: env ## Start everything
 	$(COMPOSE) up --build --detach --wait api
@@ -33,6 +47,7 @@ page-check: ## Pick 20 random parts to check by hand
 
 install: ## Install the packages for local work
 	uv sync --locked
+	@ln -sfn "$$UV_PROJECT_ENVIRONMENT" .venv  # so that editors find Python
 	cd web && npm ci --no-fund --no-audit
 
 demo-data: ## Make the examples on the demo page again
@@ -56,6 +71,9 @@ test-unit: ## Fast tests, no database
 test: env ## All tests, with a real PostgreSQL
 	$(COMPOSE) up --detach --wait db
 	REQUIRE_DATABASE=1 uv run python -m pytest
+
+llm: ## Start the language model server (keep this window open)
+	ollama serve
 
 test-llm: env ## Ask the real language model (Ollama must be running)
 	$(COMPOSE) up --detach --wait db

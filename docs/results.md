@@ -11,4 +11,5 @@ Every number here comes from a command that can be run again.
 | 2026-12-17 | 3 | `make test-models` | Apple M2, 16 GB | 3 of 3 tests passed |
 | 2026-12-17 | 4 | `make test` | Apple M2, 16 GB | 120 of 120 tests passed |
 | 2026-12-17 | 5 | `make test` | Apple M2, 16 GB | 179 of 179 tests passed |
+| 2026-12-17 | 4 | `make test-llm` (`qwen3.5:4b`, invented documents) | Apple M2, 16 GB | 12 of 12 tests passed |
 | 2026-12-17 | 5 | `make test-web` | Apple M2, 16 GB | 13 of 13 tests passed |

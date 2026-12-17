@@ -85,6 +85,20 @@ until everything is healthy. Then open <http://127.0.0.1:8010>. The API document
 - **Linux:** set `LLM_URL_FROM_DOCKER` in `.env` to an address where Docker can reach Ollama. This is not
   tested yet.
 
+### Keep everything on an external disk
+
+Models, caches and packages need about 6 GB. To keep them off your main disk, write the path of a settings
+file in `local.mk`, which Git ignores:
+
+```make
+STORAGE_ENV := /Volumes/MyDisk/rag-env.sh
+```
+
+The Makefile loads that file before every command. It should set `OLLAMA_MODELS`, `HF_HOME`,
+`FASTEMBED_CACHE_PATH`, `UV_CACHE_DIR`, `UV_PYTHON_INSTALL_DIR`, `UV_PROJECT_ENVIRONMENT` and
+`npm_config_cache`. If the disk is not connected, `make` stops with a message and does not use the main
+disk. I develop the project this way, with the code on the same external SSD.
+
 ### Add documents
 
 The PDFs are not in this repository.
@@ -107,6 +121,7 @@ paper.
 
 | Command | What it does |
 | --- | --- |
+| `make llm` | Start the language model server. Keep the window open |
 | `make up` / `make down` | Start or stop everything. Your data is kept |
 | `make index` | Read, split and store new or changed PDFs |
 | `make page-check` | Pick 20 random parts to check by hand |
@@ -117,6 +132,7 @@ paper.
 | `make test-web` | Website tests |
 | `make test-models` | Tests with the real search models |
 | `make demo-data` | Make the examples on the demo page again |
+| `make test-llm` | Ask the real language model 12 practice questions |
 | `make web-dev` | Website with live reload |
 
 ## Status and results
@@ -126,7 +142,7 @@ paper.
 | 1. Setup, database, health checks | Done |
 | 2. Read and split PDFs with exact pages | Built and tested. The 20-part check on real RBI files is next |
 | 3. Keyword, meaning, hybrid and re-ranked search | Built and tested |
-| 4. Cited answers with checks | Built and tested with a fake model. The run with a real one is next |
+| 4. Cited answers with checks | Built and tested, also with the real model on invented practice documents |
 | 5. Website | Built and tested |
 | 6. Evaluation on 100 questions | Next |
 
