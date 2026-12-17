@@ -9,7 +9,7 @@ Everything runs on your own computer: the database, the search models and the la
 
 > For study only. This is not legal or financial advice, and it is not connected to the RBI.
 
-**[See how it works, step by step](https://damodharg6.github.io/policy-rag-assistant/)**
+**[See how it works, step by step](https://policy-rag-assistant-topaz.vercel.app/)**
 
 ![The demo: five pages in order on the left, and the answer on the right with an invented line crossed out](docs/images/demo.png)
 

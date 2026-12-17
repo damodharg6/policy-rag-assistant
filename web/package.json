@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "build:demo": "npm run build && mv dist/how-it-works.html dist/index.html",
     "check": "tsc --noEmit && oxlint --deny-warnings src",
     "test": "vitest run"
   },

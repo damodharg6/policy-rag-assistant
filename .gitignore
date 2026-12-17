@@ -23,3 +23,5 @@ dist/
 
 # Your own answers from "make page-check" contain document text
 data/page-check*.md
+.vercel
+.env.local
