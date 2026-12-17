@@ -87,18 +87,44 @@ until everything is healthy. Then open <http://127.0.0.1:8010>. The API document
 
 ### Keep everything on an external disk
 
-Models, caches and packages need about 6 GB. To keep them off your main disk, write the path of a settings
-file in `local.mk`, which Git ignores:
+Models, caches and packages need about 6 GB, and Docker needs about the same again. To keep them off your
+main disk, write the path of a settings file in `local.mk`, which Git ignores:
 
 ```make
-STORAGE_ENV := /Volumes/MyDisk/rag-env.sh
+STORAGE_ENV := /Volumes/PROJECTS/policy-rag-assistant/env.sh
 ```
 
-The Makefile loads that file before every command. It should set `OLLAMA_MODELS`,
-`OLLAMA_KV_CACHE_DIR`, `HF_HOME`,
-`FASTEMBED_CACHE_PATH`, `UV_CACHE_DIR`, `UV_PYTHON_INSTALL_DIR`, `UV_PROJECT_ENVIRONMENT` and
-`npm_config_cache`. If the disk is not connected, `make` stops with a message and does not use the main
-disk. I develop the project this way, with the code on the same external SSD.
+The Makefile loads that file before every command. If the disk is not connected, `make` stops with a
+message and does not use the main disk. The file should set:
+
+| For | Settings |
+| --- | --- |
+| Language model | `OLLAMA_MODELS`, `OLLAMA_KV_CACHE_DIR` |
+| Search models | `HF_HOME`, `FASTEMBED_CACHE_PATH` |
+| Python | `UV_CACHE_DIR`, `UV_PYTHON_INSTALL_DIR`, `UV_PROJECT_ENVIRONMENT` |
+| Website packages | `npm_config_cache` |
+| Docker with Colima | `COLIMA_HOME`, `COLIMA_CACHE_HOME`, `DOCKER_CONFIG`, `DOCKER_HOST` |
+
+I develop the project this way, on an external SSD:
+
+```text
+/Volumes/PROJECTS/
+  policy-rag-assistant/
+    code/      this repository
+    tools/     models, Python and caches
+    env.sh     the settings above, no passwords
+  _shared/
+    docker/    Colima: the database and the app images
+```
+
+After a restart, connect the disk and start Docker, the language model and the app:
+
+```bash
+source /Volumes/PROJECTS/policy-rag-assistant/env.sh
+colima start
+make llm   # keep this window open
+make up    # in a second window
+```
 
 ### Add documents
 
