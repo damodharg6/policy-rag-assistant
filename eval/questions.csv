@@ -1,33 +1,33 @@
-id,split,question,file_name,pages,answer
-d01,dev,How long before an automatic payment must I be told about it?,e-mandate-framework-2026.pdf,3,At least 24 hours before the debit
-d02,dev,Up to what amount can a recurring payment go through without extra authentication?,e-mandate-framework-2026.pdf,3,"Rs. 15,000 per transaction"
-d03,dev,What is the limit without extra authentication for insurance premiums and mutual funds?,e-mandate-framework-2026.pdf,3,"Rs. 1,00,000 per transaction"
-d04,dev,Can I cancel just one payment of an e-mandate?,e-mandate-framework-2026.pdf,3,"Yes, the issuer must offer an opt-out for a transaction or the whole mandate"
-d05,dev,How much money can I keep in a small prepaid wallet that can be loaded with cash?,prepaid-payment-instruments-2021.pdf,10,"Rs. 10,000 at any time"
-d06,dev,What is the highest balance allowed in a full-KYC wallet?,prepaid-payment-instruments-2021.pdf,11,"Rs. 2,00,000 at any time"
-d07,dev,What is the maximum value of a gift card?,prepaid-payment-instruments-2021.pdf,12,"Rs. 10,000"
-d08,dev,How long must a prepaid wallet stay valid after I last added money?,prepaid-payment-instruments-2021.pdf,18,At least one year
-d09,dev,How much can I spend abroad with a prepaid instrument in one transaction?,prepaid-payment-instruments-2021.pdf,9,"Rs. 10,000 per transaction and Rs. 50,000 per month"
-d10,dev,What is the maximum balance on a prepaid card for metro and bus travel?,prepaid-payment-instruments-2021.pdf,13,"Rs. 3,000"
-d11,dev,How much cash can I take out from a wallet at a shop in one go?,prepaid-payment-instruments-2021.pdf,12,"Rs. 2,000 per transaction, Rs. 10,000 per month"
-d12,dev,How much net worth does a company need when it applies to become a payment aggregator?,payment-aggregators-2025.pdf,6,Rs. 15 crore
-d13,dev,What net worth must a payment aggregator reach by the end of its third year?,payment-aggregators-2025.pdf,6,Rs. 25 crore
-d14,dev,Where must a payment aggregator keep the money it collects for merchants?,payment-aggregators-2025.pdf,15,In a separate escrow account with a scheduled commercial bank
-d15,dev,How often must a bank update the KYC of a high-risk customer?,commercial-banks-kyc-2025.pdf,42,At least once every two years
-d16,dev,How long must a bank keep records of transactions?,commercial-banks-kyc-2025.pdf,53,At least five years from the transaction
-d17,dev,What is the maximum balance in a small account opened without full documents?,commercial-banks-kyc-2025.pdf,36,"Rs. 50,000"
-d18,dev,Within how many days must a bank upload KYC records to the central registry?,commercial-banks-kyc-2025.pdf,61,10 days
-d19,dev,"How should a customer pay for a demand draft of 50,000 rupees or more?",commercial-banks-kyc-2025.pdf,72;73,"By debit to the account or against cheques, not cash"
-d20,dev,Someone took money from my account online and I told the bank in two days. What is my loss?,commercial-banks-business-conduct-2025.pdf,28;30,Zero liability if reported within three working days and the fault is elsewhere in the system
-d21,dev,"After I report a fraud, how soon must the bank put the money back?",commercial-banks-business-conduct-2025.pdf,30,Shadow reversal within 10 working days
-d22,dev,How many days does a bank have to settle my complaint about an unauthorised transaction?,commercial-banks-business-conduct-2025.pdf,31,90 days
-d23,dev,From what amount must a demand draft be crossed account payee?,commercial-banks-business-conduct-2025.pdf,47,"Rs. 20,000"
-d24,dev,What does the bank owe per day for delaying a claim on a safe deposit locker?,commercial-banks-business-conduct-2025.pdf,90,"Rs. 5,000 per day"
-d25,dev,How quickly must a bank reactivate an inoperative account?,commercial-banks-business-conduct-2025.pdf,65,Within three working days of a complete application
-d26,dev,When must the bank confirm that it received my nomination form?,commercial-banks-business-conduct-2025.pdf,79,Within three working days
-d27,dev,What is the current repo rate?,,,
-d28,dev,What is the minimum credit score for a personal loan?,,,
-d29,dev,What is the maximum loan-to-value ratio for a home loan?,,,
-d30,dev,What is the late payment fee on a credit card?,,,
-d31,dev,How much income tax is deducted from fixed deposit interest?,,,
-d32,dev,What is the interest rate on a gold loan?,,,
+id,split,question,file_name,pages,answer,key
+d01,dev,How long before an automatic payment must I be told about it?,e-mandate-framework-2026.pdf,3,At least 24 hours before the debit,24 hours
+d02,dev,Up to what amount can a recurring payment go through without extra authentication?,e-mandate-framework-2026.pdf,3,"Rs. 15,000 per transaction","15,000"
+d03,dev,What is the limit without extra authentication for insurance premiums and mutual funds?,e-mandate-framework-2026.pdf,3,"Rs. 1,00,000 per transaction","1,00,000"
+d04,dev,Can I cancel just one payment of an e-mandate?,e-mandate-framework-2026.pdf,3,"Yes, the issuer must offer an opt-out for a transaction or the whole mandate",opt-out|opt out
+d05,dev,How much money can I keep in a small prepaid wallet that can be loaded with cash?,prepaid-payment-instruments-2021.pdf,10,"Rs. 10,000 at any time","10,000"
+d06,dev,What is the highest balance allowed in a full-KYC wallet?,prepaid-payment-instruments-2021.pdf,11,"Rs. 2,00,000 at any time","2,00,000"
+d07,dev,What is the maximum value of a gift card?,prepaid-payment-instruments-2021.pdf,12,"Rs. 10,000","10,000"
+d08,dev,How long must a prepaid wallet stay valid after I last added money?,prepaid-payment-instruments-2021.pdf,18,At least one year,one year|1 year
+d09,dev,How much can I spend abroad with a prepaid instrument in one transaction?,prepaid-payment-instruments-2021.pdf,9,"Rs. 10,000 per transaction and Rs. 50,000 per month","10,000"
+d10,dev,What is the maximum balance on a prepaid card for metro and bus travel?,prepaid-payment-instruments-2021.pdf,13,"Rs. 3,000","3,000"
+d11,dev,How much cash can I take out from a wallet at a shop in one go?,prepaid-payment-instruments-2021.pdf,12,"Rs. 2,000 per transaction, Rs. 10,000 per month","2,000"
+d12,dev,How much net worth does a company need when it applies to become a payment aggregator?,payment-aggregators-2025.pdf,6,Rs. 15 crore,15 crore
+d13,dev,What net worth must a payment aggregator reach by the end of its third year?,payment-aggregators-2025.pdf,6,Rs. 25 crore,25 crore
+d14,dev,Where must a payment aggregator keep the money it collects for merchants?,payment-aggregators-2025.pdf,15,In a separate escrow account with a scheduled commercial bank,escrow
+d15,dev,How often must a bank update the KYC of a high-risk customer?,commercial-banks-kyc-2025.pdf,42,At least once every two years,two years|2 years
+d16,dev,How long must a bank keep records of transactions?,commercial-banks-kyc-2025.pdf,53,At least five years from the transaction,five years|5 years
+d17,dev,What is the maximum balance in a small account opened without full documents?,commercial-banks-kyc-2025.pdf,36,"Rs. 50,000","50,000"
+d18,dev,Within how many days must a bank upload KYC records to the central registry?,commercial-banks-kyc-2025.pdf,61,10 days,10 days|ten days
+d19,dev,"How should a customer pay for a demand draft of 50,000 rupees or more?",commercial-banks-kyc-2025.pdf,72;73,"By debit to the account or against cheques, not cash",debit
+d20,dev,Someone took money from my account online and I told the bank in two days. What is my loss?,commercial-banks-business-conduct-2025.pdf,28;30,Zero liability if reported within three working days and the fault is elsewhere in the system,zero
+d21,dev,"After I report a fraud, how soon must the bank put the money back?",commercial-banks-business-conduct-2025.pdf,30,Shadow reversal within 10 working days,10 working days|ten working days
+d22,dev,How many days does a bank have to settle my complaint about an unauthorised transaction?,commercial-banks-business-conduct-2025.pdf,31,90 days,90 days|ninety days
+d23,dev,From what amount must a demand draft be crossed account payee?,commercial-banks-business-conduct-2025.pdf,47,"Rs. 20,000","20,000"
+d24,dev,What does the bank owe per day for delaying a claim on a safe deposit locker?,commercial-banks-business-conduct-2025.pdf,90,"Rs. 5,000 per day","5,000"
+d25,dev,How quickly must a bank reactivate an inoperative account?,commercial-banks-business-conduct-2025.pdf,65,Within three working days of a complete application,three working days|3 working days
+d26,dev,When must the bank confirm that it received my nomination form?,commercial-banks-business-conduct-2025.pdf,79,Within three working days,three working days|3 working days
+d27,dev,What is the current repo rate?,,,,
+d28,dev,What is the minimum credit score for a personal loan?,,,,
+d29,dev,What is the maximum loan-to-value ratio for a home loan?,,,,
+d30,dev,What is the late payment fee on a credit card?,,,,
+d31,dev,How much income tax is deducted from fixed deposit interest?,,,,
+d32,dev,What is the interest rate on a gold loan?,,,,

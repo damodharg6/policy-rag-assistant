@@ -64,4 +64,7 @@ test("the results come from the saved file", () => {
   const best = results.search.find((item) => item.method === "reranked")!;
   expect(screen.getByText(`(${best.found} of ${best.of})`)).toBeTruthy();
   expect(screen.getByText(/development questions/)).toBeTruthy();
+  expect(screen.getByRole("link", { name: "Read the paper" }).getAttribute("href")).toBe(
+    "paper.pdf",
+  );
 });

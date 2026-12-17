@@ -159,8 +159,10 @@ paper.
 | `make up` / `make down` | Start or stop everything. Your data is kept |
 | `make index` | Read, split and store new or changed PDFs |
 | `make sample` / `make sample-remove` | Add or remove three invented practice documents |
+| `make eval` | Ask every development question and save the scores |
+| `make paper` | Write the paper and the results table from the saved scores |
 | `make page-check` | Pick 20 random parts to check by hand |
-| `make eval-search` | Compare the four search methods on the development questions (none included yet) |
+| `make eval-search` | Compare the four search methods on the development questions |
 | `make check` | Formatting, lint and types |
 | `make test` | All Python tests, with a real PostgreSQL |
 | `make test-unit` | Fast Python tests, no database |
@@ -175,21 +177,30 @@ paper.
 | Phase | Status |
 | --- | --- |
 | 1. Setup, database, health checks | Done |
-| 2. Read and split PDFs with exact pages | Built and tested. The 20-part check on real RBI files is next |
-| 3. Keyword, meaning, hybrid and re-ranked search | Built and tested |
-| 4. Cited answers with checks | Built and tested, also with the real model on invented practice documents |
-| 5. Website | Built and tested |
-| 6. Evaluation on 100 questions | Next |
+| 2. Read and split PDFs with exact pages | Works on 5 real RBI documents (334 pages). The check of 20 parts by hand is next |
+| 3. Keyword, meaning, hybrid and re-ranked search | Done and measured |
+| 4. Cited answers with checks | Done and measured with the real language model |
+| 5. Website and demo page | Done |
+| 6. Evaluation | First results below. The final score needs separate questions, checked by hand |
 
-There are no accuracy numbers yet, because the evaluation has not been run. They will be added to
-[docs/results.md](docs/results.md) with the command, date and machine. The goals are:
+First results on 32 development questions about real RBI documents:
 
-| Measure | Goal | Result |
+<!-- results: written by make paper -->
+| Measure | Goal | First result |
 | --- | --- | --- |
-| Correct source in the top 5 | 90% or more | Not measured yet |
-| Citations that support the sentence | 95% or more | Not measured yet |
-| Correct "I don't know" | 90% or more | Not measured yet |
-| Answer time, p95 | Record it | Not measured yet |
+| Right page in the top 5 | 90% or more | 24 of 26 (92.3%) |
+| Right fact with the right page | 95% or more | 22 of 26 (84.6%) |
+| Correct "I don't know" | 90% or more | 5 of 6 (83.3%) |
+| Answer time | Record it | 12.0 s in the middle, 17.6 s at p95 |
+<!-- end of results -->
+
+These questions were drafted with an AI tool and used to improve the system, so they flatter it. The expected
+pages still need a check by hand. All answers, right and wrong, are in
+[docs/answers-dev.md](docs/answers-dev.md).
+
+**Paper:** [Checked Citations: A Local Question-Answering Assistant for Banking
+Regulations](web/public/paper.pdf) explains the method, the results and what broke on real documents. It is a
+technical report and not peer reviewed.
 
 ## Design decisions
 
@@ -200,10 +211,12 @@ There are no accuracy numbers yet, because the evaluation has not been run. They
 - [0005: Merge by position and search every vector](docs/adr/0005-hybrid-search.md)
 - [0006: Check every sentence before showing it](docs/adr/0006-check-before-showing.md)
 - [0007: A local language model, run outside Docker](docs/adr/0007-local-language-model.md)
+- [0008: Count facts, not only citations](docs/adr/0008-count-facts-not-only-citations.md)
 
 ## Known limits
 
-- The check proves that a source is real, not that it supports the sentence. Read the source too.
+- The check proves that a source is real, not that the sentence is right. In one test the app cited the right
+  page and still gave a wrong amount. Read the source too.
 - Each question is answered on its own. The assistant does not remember the question before it.
 - Scanned PDFs are refused, because reading pictures (OCR) is not built.
 - Tables are read as plain lines of text, so their columns are lost.

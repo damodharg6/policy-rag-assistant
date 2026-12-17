@@ -39,3 +39,10 @@ Write the answers in your own words.
 
 1. A review found that "Rs. 500" was stored as "Rs. 5002". How can a PDF cause that?
 2. Which test was missing when the citation check had a hole? What did we change in the rule itself?
+
+## Phase 6: evaluation
+
+1. An answer cited the right page and still had a wrong amount. Why did the first score call it right, and how did you fix the score?
+2. Why can one limit on the re-ranker score not decide when to say "I don't know"?
+3. Why are these numbers "development" results, and what do you need for a final score?
+4. Smaller parts were not better. How did you find out?

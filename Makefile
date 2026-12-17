@@ -23,7 +23,7 @@ endif
 COMPOSE := $(shell docker compose version >/dev/null 2>&1 && echo "docker compose" || echo "docker-compose")
 API_PORT = $(shell sed -n 's/^API_PORT=//p' .env)
 
-.PHONY: help up down logs env install check test test-unit test-models test-llm llm index sample sample-remove page-check eval-search eval web-dev test-web demo-data
+.PHONY: help up down logs env install check test test-unit test-models test-llm llm index sample sample-remove page-check eval-search eval web-dev test-web demo-data paper compare-sizes
 help: ## Show the commands
 	@grep -hE '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed -E 's/:.*## /\t/' | expand -t 14
 
@@ -63,6 +63,12 @@ install: ## Install the packages for local work
 	uv sync --locked
 	@ln -sfn "$$UV_PROJECT_ENVIRONMENT" .venv  # so that editors find Python
 	cd web && npm ci --no-fund --no-audit
+
+paper: ## Write the research paper from the saved results
+	uv run python -m scripts.build_paper
+
+compare-sizes: ## Compare part sizes on the development questions (slow)
+	uv run python -m scripts.compare_part_sizes
 
 demo-data: ## Make the examples on the demo page again
 	uv run python scripts/build_demo.py

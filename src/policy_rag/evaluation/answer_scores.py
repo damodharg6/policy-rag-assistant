@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import re
 import statistics
 import sys
 import time
@@ -32,10 +33,19 @@ class AnswerResult:
 
     @property
     def right(self) -> bool:
-        """The expected page is cited, or the app says "I don't know" when it should."""
+        """The right fact with the right page, or "I don't know" when the documents lack it."""
         if self.question.answerable:
-            return self.cites_expected_page
+            return self.cites_expected_page and has_fact(self.text, self.question.key)
         return self.outcome is not Outcome.ANSWERED
+
+
+def has_fact(text: str, key: str) -> bool:
+    """Look for the expected fact. "2,000" must not match inside "12,000" or "2,000,000"."""
+    return any(
+        re.search(rf"(?<![\w,]){re.escape(option)}(?![\w]|,\d)", text, re.IGNORECASE)
+        for option in key.split("|")
+        if option
+    )
 
 
 def ask(service: AnswerService, question: Question) -> AnswerResult:
@@ -79,7 +89,7 @@ def main() -> int:
     parser.add_argument("--questions", type=Path, default=Path("eval/questions.csv"))
     parser.add_argument("--final", action="store_true", help="use the held-out test questions")
     parser.add_argument("--save", type=Path, default=Path("web/src/demo/results.json"))
-    parser.add_argument("--details", type=Path, default=Path("data/answers-check.md"))
+    parser.add_argument("--details", type=Path, default=Path("docs/answers-dev.md"))
     arguments = parser.parse_args()
     split = Split.TEST if arguments.final else Split.DEV
     settings = get_settings()
@@ -113,7 +123,11 @@ def main() -> int:
             }
             for score in searches
         ],
-        "answered_with_right_page": share([r for r in results if r.question.answerable]),
+        "right_answers": share([r for r in results if r.question.answerable]),
+        "cites_right_page": {
+            "right": sum(r.cites_expected_page for r in results),
+            "of": len(answerable),
+        },
         "said_i_dont_know": share([r for r in results if not r.question.answerable]),
         "median_seconds": round(statistics.median(seconds), 1),
         "p95_seconds": round(percentile_95(seconds), 1),

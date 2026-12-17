@@ -13,3 +13,17 @@ Every number here comes from a command that can be run again.
 | 2026-12-17 | 5 | `make test` | Apple M2, 16 GB | 179 of 179 tests passed |
 | 2026-12-17 | 4 | `make test-llm` (`qwen3.5:4b`, invented documents) | Apple M2, 16 GB | 12 of 12 tests passed |
 | 2026-12-17 | 5 | `make test-web` | Apple M2, 16 GB | 13 of 13 tests passed |
+| 2026-12-17 | 2 | `make index` | Apple M2, 16 GB | 5 real RBI documents, 334 pages, 745 parts |
+| 2026-12-17 | 6 | `make eval` (32 development questions) | Apple M2, 16 GB | Right page in top 5: 24 of 26. Right fact and page: 22 of 26. Correct "I don't know": 5 of 6 |
+| 2026-12-17 | 6 | `make test` | Apple M2, 16 GB | 191 of 191 tests passed |
+| 2026-12-17 | 6 | `make test-web` | Apple M2, 16 GB | 16 of 16 tests passed |
+
+## What changed the score
+
+All on the same 26 answerable development questions.
+
+| Change | Before | After |
+| --- | --- | --- |
+| Find headings of real documents correctly (right page in top 5) | 22 | 24 |
+| Evidence limit from 0 to -7 (cites the right page) | 13 | 23 |
+| Count an answer as right only if the fact is right too | 23 | 22 |

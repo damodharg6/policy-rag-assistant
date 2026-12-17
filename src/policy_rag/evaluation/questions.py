@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
 
-COLUMNS = ["id", "split", "question", "file_name", "pages", "answer"]
+COLUMNS = ["id", "split", "question", "file_name", "pages", "answer", "key"]
 
 
 class Split(StrEnum):
@@ -25,6 +25,7 @@ class Question:
     file_name: str | None  # empty when the documents cannot answer it
     pages: frozenset[int]
     answer: str
+    key: str = ""  # the fact an answer must contain; "|" separates accepted spellings
 
     @property
     def answerable(self) -> bool:
@@ -47,18 +48,20 @@ def _read_row(line: int, row: dict[str, str]) -> Question:
     values = {column: (row.get(column) or "").strip() for column in COLUMNS}
     if not values["id"] or not values["question"]:
         raise QuestionError(f"Line {line}: id and question are required")
-    if bool(values["file_name"]) != bool(values["pages"]):
-        raise QuestionError(f"Line {line}: give both file_name and pages, or neither")
+    given = {bool(values[name]) for name in ("file_name", "pages", "answer", "key")}
+    if len(given) > 1:
+        raise QuestionError(f"Line {line}: give file_name, pages, answer and key, or none of them")
     try:
         pages = frozenset(int(page) for page in values["pages"].split(";") if page)
         split = Split(values["split"])
     except ValueError as error:
         raise QuestionError(f"Line {line}: split is dev or test, pages look like 4;5") from error
     return Question(
-        values["id"],
-        split,
-        values["question"],
-        values["file_name"] or None,
-        pages,
-        values["answer"],
+        id=values["id"],
+        split=split,
+        question=values["question"],
+        file_name=values["file_name"] or None,
+        pages=pages,
+        answer=values["answer"],
+        key=values["key"],
     )

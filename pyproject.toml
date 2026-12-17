@@ -52,6 +52,7 @@ target-version = "py312"
 select = ["E", "F", "I", "B", "UP", "S", "SIM", "RUF"]
 
 [tool.ruff.lint.per-file-ignores]
+"scripts/build_paper.py" = ["E501"]  # long sentences of the paper
 "tests/**" = ["S101", "S105", "S106"]
 
 [tool.mypy]

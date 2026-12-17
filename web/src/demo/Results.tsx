@@ -11,7 +11,7 @@ const percent = (right: number, of: number) => `${((100 * right) / of).toFixed(1
 
 /** The numbers come from results.json, which "make eval" writes. Nothing here is typed by hand. */
 export function Results() {
-  const { answered_with_right_page: answered, said_i_dont_know: unknown } = results;
+  const { right_answers: answered, cites_right_page: cited, said_i_dont_know: unknown } = results;
   const day = new Date(`${results.date}T00:00:00`).toLocaleDateString("en-IN", {
     day: "numeric",
     month: "long",
@@ -53,8 +53,8 @@ export function Results() {
         </div>
         <dl className="grid content-start gap-6 text-lg">
           <Measure value={percent(answered.right, answered.of)}>
-            of the answerable questions got an answer that cites the right page ({answered.right} of{" "}
-            {answered.of})
+            of the answerable questions got the right fact with the right page ({answered.right} of{" "}
+            {answered.of}). {cited.right} cite the right page
           </Measure>
           <Measure value={percent(unknown.right, unknown.of)}>
             of the questions without an answer got “I don’t know” ({unknown.right} of {unknown.of})
@@ -69,7 +69,52 @@ export function Results() {
         expected pages still need a check by hand. The final score will come from separate questions
         that are kept aside.
       </p>
+      <PaperCard />
     </section>
+  );
+}
+
+/** The paper as a card: read it in the browser, save it, or send a comment. */
+function PaperCard() {
+  return (
+    <article className="mt-12 grid gap-6 rounded-xl bg-paper p-6 shadow-lift sm:grid-cols-[9rem_1fr] sm:p-8">
+      <a href="paper.pdf" target="_blank" rel="noopener" aria-label="Open the paper">
+        <img
+          src="paper.png"
+          alt="First page of the paper"
+          width="288"
+          height="407"
+          loading="lazy"
+          className="w-36 border border-line"
+        />
+      </a>
+      <div>
+        <h3 className="text-2xl font-bold text-balance">
+          Checked Citations: A Local Question-Answering Assistant for Banking Regulations
+        </h3>
+        <p className="mt-1 text-muted">
+          Giddaluru Damodhar. Technical report, not peer reviewed. PDF.
+        </p>
+        <p className="mt-3 max-w-prose text-lg">
+          The method, the first results, what broke on real documents, and what the system still
+          gets wrong.
+        </p>
+        <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <a href="paper.pdf" target="_blank" rel="noopener" className="button">
+            Read the paper
+          </a>
+          <a href="paper.pdf" download="checked-citations.pdf" className="link">
+            Save the PDF
+          </a>
+          <a
+            href="https://github.com/damodharg6/policy-rag-assistant/issues/new?title=Paper%20review:%20"
+            className="link"
+          >
+            Send a review on GitHub
+          </a>
+        </div>
+      </div>
+    </article>
   );
 }
 
