@@ -14,3 +14,10 @@ Write the answers in your own words.
 2. Why do neighbouring parts repeat a little text?
 3. How does the app know a file has not changed, and why is the split size part of that check?
 4. Tell the story of the header bug: what went wrong, and which test found it?
+
+## Phase 3: search
+
+1. When does keyword search beat meaning search, and when is it the other way round?
+2. Why merge the two lists by position and not by adding their scores?
+3. Why is the re-ranker more accurate than the embedding model, and why not use it on every part?
+4. Why is there no vector index yet, and when would you add one?

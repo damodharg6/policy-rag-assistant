@@ -17,8 +17,8 @@ what was found, and code checks every source it gives.
 | --- | --- | --- |
 | 1. Setup | Database, API, health check, tests, CI | Done on my Mac; CI runs after the first push |
 | 2. Document pipeline | Read PDFs, split them, keep page numbers | Built and tested with made-up PDFs; real RBI files are next |
-| 3. Search | Keyword, meaning and hybrid search, then re-ranking | In progress |
-| 4. Answers | Cited answers, citation check, "I don't know" | Planned |
+| 3. Search | Keyword, meaning and hybrid search, then re-ranking | Built and tested; scores need the real questions |
+| 4. Answers | Cited answers, citation check, "I don't know" | In progress |
 | 5. Website | Chat with a source panel | Planned |
 | 6. Evaluation | Real scores on 100 questions | Planned |
 
@@ -57,6 +57,7 @@ waits until everything is healthy. Then open <http://127.0.0.1:8010/docs>.
 | `make test-models` | Tests with the real models. Downloads them once |
 | `make index` | Read, split and store new or changed PDFs |
 | `make page-check` | Pick 20 random parts to check by hand |
+| `make eval-search` | Compare the four search methods on the test questions |
 | `make check` | Formatting, lint and types |
 
 ## Add documents
@@ -69,12 +70,24 @@ waits until everything is healthy. Then open <http://127.0.0.1:8010/docs>.
 The page number is counted from the first page of the file. It can differ from the number printed
 on the paper.
 
+## How search works
+
+1. **Keyword search** finds parts that share words with the question (PostgreSQL full-text search).
+2. **Meaning search** finds parts that say the same thing in other words (`BAAI/bge-small-en-v1.5`).
+3. **Hybrid** merges both lists by position, so a part found by both moves up.
+4. **Re-ranking** reads the question together with each of the best 20 parts and keeps the best 5
+   (`BAAI/bge-reranker-base`).
+
+You can filter by document, topic or date. `make eval-search` compares all four on the questions in
+`eval/questions.csv`.
+
 ## Design decisions
 
 - [0001: One database for documents, keywords and meaning](docs/adr/0001-one-database.md)
 - [0002: Health checks that tell the truth](docs/adr/0002-health-checks.md)
 - [0003: A part never crosses a page](docs/adr/0003-parts-stay-on-one-page.md)
 - [0004: Keep text when unsure](docs/adr/0004-keep-text-when-unsure.md)
+- [0005: Merge by position and search every vector](docs/adr/0005-hybrid-search.md)
 
 Measured results go in [docs/results.md](docs/results.md). Nothing is claimed here before it is measured.
 

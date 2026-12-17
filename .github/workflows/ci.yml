@@ -27,7 +27,8 @@ jobs:
       - run: make install
       - run: make check
       - run: make test
-      - run: make test-models
+      # The re-ranker is a 1 GB download, so its test runs only with "make test-models" on a computer.
+      - run: make test-models ARGS="-k 'not reranker'"
 
   start:
     name: One command starts everything
