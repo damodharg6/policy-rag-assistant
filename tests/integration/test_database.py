@@ -1,22 +1,13 @@
-from pathlib import Path
-
 import pytest
 from alembic import command
-from alembic.config import Config
 from fastapi.testclient import TestClient
 from sqlalchemy import URL, text
 
 from policy_rag.api.app import create_app
 from policy_rag.db import Database, DatabaseNotReadyError, build_engine
+from tests.integration.conftest import alembic_config, migrate
 
 pytestmark = pytest.mark.integration
-ROOT = Path(__file__).resolve().parents[2]
-
-
-def _alembic(url: URL) -> Config:
-    config = Config(ROOT / "alembic.ini")
-    config.attributes["database_url"] = url
-    return config
 
 
 def test_health_fails_before_the_migration_and_works_after(empty_database_url: URL) -> None:
@@ -26,20 +17,20 @@ def test_health_fails_before_the_migration_and_works_after(empty_database_url: U
         database.check()
     assert client.get("/health").status_code == 503
 
-    command.upgrade(_alembic(empty_database_url), "head")
+    migrate(empty_database_url)
     assert client.get("/health").status_code == 200
     database.close()
 
 
 def test_migrations_can_be_undone_and_applied_again(empty_database_url: URL) -> None:
-    config = _alembic(empty_database_url)
+    config = alembic_config(empty_database_url)
     command.upgrade(config, "head")
     command.downgrade(config, "base")
     command.upgrade(config, "head")
 
 
 def test_pgvector_finds_the_nearest_vector(empty_database_url: URL) -> None:
-    command.upgrade(_alembic(empty_database_url), "head")
+    migrate(empty_database_url)
     engine = build_engine(empty_database_url)
     with engine.begin() as connection:
         connection.execute(text("CREATE TEMP TABLE item (name text, embedding vector(3))"))

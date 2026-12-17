@@ -2,8 +2,11 @@
 
 import os
 from collections.abc import Iterator
+from pathlib import Path
 
 import pytest
+from alembic import command
+from alembic.config import Config
 from pydantic import ValidationError
 from sqlalchemy import URL, create_engine, text
 from sqlalchemy.exc import OperationalError
@@ -11,6 +14,16 @@ from sqlalchemy.exc import OperationalError
 from policy_rag.config import Settings
 
 TEST_DATABASE = "policy_rag_test"
+
+
+def alembic_config(url: URL) -> Config:
+    config = Config(Path(__file__).resolve().parents[2] / "alembic.ini")
+    config.attributes["database_url"] = url
+    return config
+
+
+def migrate(url: URL) -> None:
+    command.upgrade(alembic_config(url), "head")
 
 
 def _unavailable(reason: str) -> None:
