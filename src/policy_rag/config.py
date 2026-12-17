@@ -1,6 +1,7 @@
 """Settings, read from environment variables or the .env file."""
 
 from functools import lru_cache
+from pathlib import Path
 
 from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -22,6 +23,8 @@ class Settings(BaseSettings):
     # Re-ranker score of the best part. Below it we say "I don't know" without asking the model.
     # A starting value: phase 6 sets it with the development questions.
     minimum_evidence: float = 0.0
+
+    web_folder: Path | None = None  # the built website; not needed for local API work
 
     @property
     def database_url(self) -> URL:

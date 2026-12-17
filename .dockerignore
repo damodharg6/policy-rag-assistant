@@ -4,4 +4,7 @@
 !README.md
 !alembic.ini
 !src
+!web
+web/node_modules
+web/dist
 **/__pycache__

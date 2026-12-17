@@ -6,6 +6,7 @@ from contextlib import asynccontextmanager
 from typing import Literal
 
 from fastapi import FastAPI, Response, status
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -76,6 +77,9 @@ def create_app_from_settings() -> FastAPI:
         settings.minimum_evidence,
     )
     app = create_app(database, answers, StoredDocuments(engine))
+    if settings.web_folder:
+        # Added last, so the API paths are always tried first.
+        app.mount("/", StaticFiles(directory=settings.web_folder, html=True), name="website")
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:

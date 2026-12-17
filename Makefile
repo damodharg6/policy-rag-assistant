@@ -4,13 +4,14 @@ COMPOSE := $(shell docker compose version >/dev/null 2>&1 && echo "docker compos
 export UV_PROJECT_ENVIRONMENT ?= $(HOME)/.venvs/policy-rag-assistant
 API_PORT = $(shell sed -n 's/^API_PORT=//p' .env)
 
-.PHONY: help up down logs env install check test test-unit test-models index page-check eval-search
+.PHONY: help up down logs env install check test test-unit test-models index page-check eval-search web-dev test-web
 help: ## Show the commands
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed -E 's/:.*## /\t/' | expand -t 14
 
 up: env ## Start everything
 	$(COMPOSE) up --build --detach --wait api
 	@curl --fail --silent --show-error http://127.0.0.1:$(API_PORT)/health && echo
+	@echo "Open http://127.0.0.1:$(API_PORT)"
 
 down: ## Stop everything and keep the data
 	$(COMPOSE) down
@@ -30,13 +31,21 @@ eval-search: ## Compare the four search methods
 page-check: ## Pick 20 random parts to check by hand
 	uv run python -m policy_rag.documents.page_check
 
-install: ## Install the Python packages for local work
+install: ## Install the packages for local work
 	uv sync --locked
+	cd web && npm ci --no-fund --no-audit
+
+web-dev: ## Website with live reload on http://127.0.0.1:5183 (needs make up)
+	cd web && npm run dev -- --host 127.0.0.1
+
+test-web: ## Tests of the website
+	cd web && npm test
 
 check: ## Formatting, lint and types
 	uv run python -m ruff format --check .
 	uv run python -m ruff check .
 	uv run python -m mypy
+	cd web && npm run check
 
 test-unit: ## Fast tests, no database
 	uv run python -m pytest tests/unit
