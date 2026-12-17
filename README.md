@@ -23,7 +23,7 @@ answer only from what was found, and then checks every source in code before any
 
 - **Reads PDFs page by page**, so each piece of text keeps its exact page number.
 - **Combines keyword and meaning search**, then re-ranks the results and keeps the best five.
-- **Checks every sentence.** A sentence with a missing or made-up source is removed before you see it.
+- **Checks every sentence.** Each one must end with its own real source, or it is removed before you see it.
 - **Says "I don't know"** when the evidence is weak or the documents do not answer the question.
 - **Shows the source text** next to the answer, so you can check it in one click.
 - **Filters** by document, topic and date.
@@ -61,7 +61,7 @@ flowchart LR
 
 ## Start it
 
-You need Docker with Compose, Python 3, `make`, [uv](https://docs.astral.sh/uv/), Node.js 26 and
+The steps are for a Mac with an Apple chip and 16 GB RAM. You need Docker with Compose, Python 3, `make`, [uv](https://docs.astral.sh/uv/), Node.js 26 and
 [Ollama](https://ollama.com).
 
 ```bash
@@ -75,15 +75,28 @@ make up
 `make up` creates `.env` with a random database password, builds the app, prepares the database and waits
 until everything is healthy. Then open <http://127.0.0.1:8010>. The API documentation is at `/docs`.
 
-Ollama runs outside Docker because Docker on a Mac cannot use the Apple GPU. The first question is slow:
-it downloads about 1.1 GB of search models, once.
+- **Memory:** give Docker at least 4 GB. Colima starts with 2 GB, which is too little:
+  `colima start --memory 4`.
+- **Downloads:** about 1.1 GB of search models for `make index`, the same again for the app on the first
+  question, and 3.3 GB for the language model. Each one happens once.
+- **Ollama** runs outside Docker because Docker on a Mac cannot use the Apple GPU.
+- **Keep your `.env`.** The database remembers its first password. If `.env` is lost,
+  `docker compose down --volumes` starts again with an empty database.
+- **Linux:** set `LLM_URL_FROM_DOCKER` in `.env` to an address where Docker can reach Ollama. This is not
+  tested yet.
 
 ### Add documents
 
 The PDFs are not in this repository.
 
 1. Download the PDFs by hand from the RBI website and put them in `data/pdfs`.
-2. Add one line per file to `data/documents.csv`: `file_name,title,issued_on,topic`.
+2. Add one line per file to `data/documents.csv`. Write the date as year-month-day:
+
+   ```csv
+   file_name,title,issued_on,topic
+   kyc.pdf,Master Direction on Know Your Customer,2016-02-25,KYC
+   ```
+
 3. Run `make index`. Files that have not changed are skipped.
 4. Run `make page-check` to get 20 random parts, and check by hand that each page is right.
 
@@ -97,7 +110,7 @@ paper.
 | `make up` / `make down` | Start or stop everything. Your data is kept |
 | `make index` | Read, split and store new or changed PDFs |
 | `make page-check` | Pick 20 random parts to check by hand |
-| `make eval-search` | Compare the four search methods on the test questions |
+| `make eval-search` | Compare the four search methods on the development questions (none included yet) |
 | `make check` | Formatting, lint and types |
 | `make test` | All Python tests, with a real PostgreSQL |
 | `make test-unit` | Fast Python tests, no database |

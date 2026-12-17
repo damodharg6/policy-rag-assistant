@@ -8,7 +8,9 @@ nothing. Position is comparable.
 
 **Why any word may match:** PostgreSQL normally asks for every word of the question. A question such as
 "How long must a bank keep records?" rarely shares every word with the rule. So one shared word is
-enough, and parts that match more words come first.
+enough, and parts that match more
+different words come first. This needs `ts_rank`. With `ts_rank_cd`, a part that says "bank" eight times
+beats the part with the answer.
 
 **Why no vector index:** 20 to 30 documents give a few thousand parts. Checking all of them is fast and
 never misses one. An approximate index (HNSW) is faster on millions of rows, but it can miss results,

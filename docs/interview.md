@@ -28,3 +28,14 @@ Write the answers in your own words.
 2. What is prompt injection, and which three things stop it here? What can still get through?
 3. The citation is real, but is the sentence true? Explain the difference and how we measure it.
 4. Why does the model sit behind an interface, and how did that help the tests?
+
+## Phase 5: website
+
+1. Why does the server send one JSON message per line, and not one big answer at the end?
+2. Pressing Stop could send a half-typed question. Why did that happen, and how did a `key` fix it?
+3. How does a new user check an answer without help?
+
+## Review
+
+1. A review found that "Rs. 500" was stored as "Rs. 5002". How can a PDF cause that?
+2. Which test was missing when the citation check had a hole? What did we change in the rule itself?
