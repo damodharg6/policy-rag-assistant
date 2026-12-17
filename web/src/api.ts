@@ -1,6 +1,7 @@
 export type PolicyDocument = {
   file_name: string;
   title: string;
+  publisher: string;
   issued_on: string;
   topic: string;
   page_count: number;
@@ -16,6 +17,7 @@ export type Filters = {
 export type Source = {
   number: number;
   title: string;
+  publisher: string;
   issued_on: string;
   page: number;
   section: string | null;

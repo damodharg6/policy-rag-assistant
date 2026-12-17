@@ -4,6 +4,7 @@ The searches and the citation check are real: they run this project's own code o
 documents. The lines "from the model" are written by hand, so the demo can show a removed line.
 """
 
+import csv
 import json
 import sys
 import tempfile
@@ -20,6 +21,7 @@ from sqlalchemy import text
 from policy_rag.answers.citations import check_line
 from policy_rag.config import get_settings
 from policy_rag.db import build_engine
+from policy_rag.documents.catalog import COLUMNS
 from policy_rag.documents.index import index_documents
 from policy_rag.search.models import LocalEmbedder, LocalReranker
 from policy_rag.search.searcher import Method, Searcher
@@ -27,6 +29,9 @@ from policy_rag.search.searcher import Method, Searcher
 ROOT = Path(__file__).resolve().parent.parent
 DATABASE = "policy_rag_demo"
 OUTPUT = ROOT / "web" / "src" / "demo" / "examples.json"
+
+PUBLISHER = "Invented practice text, not a real rule"
+TOPIC = "Practice"
 
 # Each document is a list of pages, and each page is a heading and its text. All of it is invented.
 DOCUMENTS = {
@@ -151,10 +156,10 @@ def main() -> int:
 
 def write_documents(folder: Path) -> None:
     styles = getSampleStyleSheet()
-    rows = ["file_name,title,issued_on,topic"]
+    rows = [COLUMNS]
     for title, pages in DOCUMENTS.items():
         file_name = title.lower().replace(" ", "-") + ".pdf"
-        rows.append(f"{file_name},{title},2025-01-15,Practice")
+        rows.append([file_name, title, PUBLISHER, "2025-01-15", TOPIC])
         flow: list[Flowable] = []
         for heading, body in pages:
             flow += [
@@ -164,7 +169,8 @@ def write_documents(folder: Path) -> None:
                 PageBreak(),
             ]
         SimpleDocTemplate(str(folder / file_name), pagesize=A4).build(flow)
-    (folder / "documents.csv").write_text("\n".join(rows) + "\n")
+    with (folder / "documents.csv").open("w", newline="", encoding="utf-8") as file:
+        csv.writer(file).writerows(rows)
 
 
 def _run(searcher: Searcher, example: Example) -> dict[str, object]:

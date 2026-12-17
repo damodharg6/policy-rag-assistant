@@ -6,7 +6,7 @@ from pathlib import Path, PurePath
 
 from policy_rag.documents.models import DocumentRecord
 
-COLUMNS = ["file_name", "title", "issued_on", "topic"]
+COLUMNS = ["file_name", "title", "publisher", "issued_on", "topic"]
 
 
 class CatalogError(ValueError):
@@ -42,4 +42,6 @@ def _read_row(line: int, row: dict[str, str]) -> DocumentRecord:
         issued_on = date.fromisoformat(values["issued_on"])
     except ValueError as error:
         raise CatalogError(f"Line {line}: issued_on must look like 2026-12-17") from error
-    return DocumentRecord(file_name, values["title"], issued_on, values["topic"])
+    return DocumentRecord(
+        file_name, values["title"], values["publisher"], issued_on, values["topic"]
+    )

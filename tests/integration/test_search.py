@@ -24,9 +24,9 @@ def engine(empty_database_url: URL, tmp_path: Path, make_pdf: MakePdf) -> Iterat
     make_pdf("cards.pdf", [["Lost card liability is zero."], ["Card fees need consent."]])
     make_pdf("many.pdf", [[f"Filler page about audits {n}."] for n in range(30)])
     (tmp_path / "list.csv").write_text(
-        "file_name,title,issued_on,topic\n"
-        "kyc.pdf,KYC,2016-02-25,KYC\ncards.pdf,Cards,2022-04-21,Cards\n"
-        "many.pdf,Audit,2010-01-01,Audit\n"
+        "file_name,title,publisher,issued_on,topic\n"
+        "kyc.pdf,KYC,RBI,2016-02-25,KYC\ncards.pdf,Cards,RBI,2022-04-21,Cards\n"
+        "many.pdf,Audit,RBI,2010-01-01,Audit\n"
     )
     report = index_documents(engine, tmp_path / "list.csv", tmp_path, FakeEmbedder(), count_words)
     assert not report.failed
@@ -82,7 +82,9 @@ def test_more_matching_words_beat_one_repeated_word(
     make_pdf(
         "a.pdf", [[repeated], ["A bank shall keep each record as long as", "the account is open."]]
     )
-    (tmp_path / "list.csv").write_text("file_name,title,issued_on,topic\na.pdf,A,2020-01-01,A\n")
+    (tmp_path / "list.csv").write_text(
+        "file_name,title,publisher,issued_on,topic\na.pdf,A,RBI,2020-01-01,A\n"
+    )
     index_documents(engine, tmp_path / "list.csv", tmp_path, FakeEmbedder(), count_words)
     searcher = Searcher(engine, FakeEmbedder(), FakeReranker("x"))
     [first, _] = searcher.search("How long must a bank keep records?", Method.KEYWORD)

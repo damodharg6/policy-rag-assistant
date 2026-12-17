@@ -85,6 +85,11 @@ until everything is healthy. Then open <http://127.0.0.1:8010>. The API document
 - **Linux:** set `LLM_URL_FROM_DOCKER` in `.env` to an address where Docker can reach Ollama. This is not
   tested yet.
 
+### Try it without RBI files
+
+`make sample` adds three short practice documents. The text is invented and marked as such. Then ask, for
+example, "How long must a bank keep old customer files?" Remove them with `make sample-remove`.
+
 ### Keep everything on an external disk
 
 Models, caches and packages need about 6 GB, and Docker needs about the same again. To keep them off your
@@ -134,8 +139,8 @@ The PDFs are not in this repository.
 2. Add one line per file to `data/documents.csv`. Write the date as year-month-day:
 
    ```csv
-   file_name,title,issued_on,topic
-   kyc.pdf,Master Direction on Know Your Customer,2016-02-25,KYC
+   file_name,title,publisher,issued_on,topic
+   kyc.pdf,Master Direction on Know Your Customer,Reserve Bank of India,2016-02-25,KYC
    ```
 
 3. Run `make index`. Files that have not changed are skipped.
@@ -151,6 +156,7 @@ paper.
 | `make llm` | Start the language model server. Keep the window open |
 | `make up` / `make down` | Start or stop everything. Your data is kept |
 | `make index` | Read, split and store new or changed PDFs |
+| `make sample` / `make sample-remove` | Add or remove three invented practice documents |
 | `make page-check` | Pick 20 random parts to check by hand |
 | `make eval-search` | Compare the four search methods on the development questions (none included yet) |
 | `make check` | Formatting, lint and types |

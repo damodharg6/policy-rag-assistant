@@ -10,6 +10,7 @@ class DocumentRecord:
 
     file_name: str
     title: str
+    publisher: str
     issued_on: date
     topic: str
 

@@ -10,7 +10,7 @@ from tests.conftest import FakeEmbedder, MakePdf, count_words
 from tests.integration.conftest import migrate
 
 pytestmark = pytest.mark.integration
-ROW = "kyc.pdf,KYC Direction,2016-02-25,KYC\n"
+ROW = "kyc.pdf,KYC Direction,RBI,2016-02-25,KYC\n"
 
 
 @pytest.fixture
@@ -21,7 +21,7 @@ def engine(empty_database_url: URL) -> Engine:
 
 def _index(engine: Engine, folder: Path, rows: str) -> IndexReport:
     catalog = folder / "documents.csv"
-    catalog.write_text("file_name,title,issued_on,topic\n" + rows)
+    catalog.write_text("file_name,title,publisher,issued_on,topic\n" + rows)
     return index_documents(engine, catalog, folder, FakeEmbedder(), count_words)
 
 
@@ -54,7 +54,7 @@ def test_one_bad_file_does_not_stop_the_others_or_delete_the_old_version(
     (tmp_path / "kyc.pdf").write_bytes(b"damaged")
     make_pdf("other.pdf", [["Other rule."]])
 
-    rows = ROW + "other.pdf,Other,2020-01-01,Cards\nmissing.pdf,Missing,2020-01-01,Cards\n"
+    rows = ROW + "other.pdf,Other,RBI,2020-01-01,Cards\nmissing.pdf,Missing,RBI,2020-01-01,Cards\n"
     report = _index(engine, tmp_path, rows)
     assert report.indexed == ["other.pdf"]
     assert set(report.failed) == {"kyc.pdf", "missing.pdf"}

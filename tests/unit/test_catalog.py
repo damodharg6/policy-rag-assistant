@@ -5,7 +5,7 @@ import pytest
 
 from policy_rag.documents.catalog import CatalogError, read_catalog
 
-HEADER = "file_name,title,issued_on,topic\n"
+HEADER = "file_name,title,publisher,issued_on,topic\n"
 
 
 def _write(folder: Path, rows: str) -> Path:
@@ -15,20 +15,23 @@ def _write(folder: Path, rows: str) -> Path:
 
 
 def test_reads_a_row(tmp_path: Path) -> None:
-    [record] = read_catalog(_write(tmp_path, 'kyc.pdf,"KYC, Master Direction",2016-02-25,KYC\n'))
+    [record] = read_catalog(
+        _write(tmp_path, 'kyc.pdf,"KYC, Master Direction",RBI,2016-02-25,KYC\n')
+    )
     assert record.title == "KYC, Master Direction"
+    assert record.publisher == "RBI"
     assert record.issued_on == date(2016, 2, 25)
 
 
 @pytest.mark.parametrize(
     ("rows", "message"),
     [
-        ("../secret.pdf,A,2020-01-01,KYC\n", "not a path"),
-        ("a.txt,A,2020-01-01,KYC\n", "plain .pdf"),
-        ("a.pdf,A,01/02/2020,KYC\n", "issued_on"),
-        ("a.pdf,,2020-01-01,KYC\n", "Line 2"),
-        ("a.pdf,A,2020-01-01,KYC,extra\n", "Line 2"),
-        ("a.pdf,A,2020-01-01,KYC\na.pdf,B,2020-01-01,KYC\n", "more than once"),
+        ("../secret.pdf,A,RBI,2020-01-01,KYC\n", "not a path"),
+        ("a.txt,A,RBI,2020-01-01,KYC\n", "plain .pdf"),
+        ("a.pdf,A,RBI,01/02/2020,KYC\n", "issued_on"),
+        ("a.pdf,,RBI,2020-01-01,KYC\n", "Line 2"),
+        ("a.pdf,A,RBI,2020-01-01,KYC,extra\n", "Line 2"),
+        ("a.pdf,A,RBI,2020-01-01,KYC\na.pdf,B,RBI,2020-01-01,KYC\n", "more than once"),
     ],
 )
 def test_explains_mistakes(tmp_path: Path, rows: str, message: str) -> None:

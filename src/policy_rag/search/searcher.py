@@ -35,6 +35,7 @@ class Result:
     part_id: int
     file_name: str
     title: str
+    publisher: str
     issued_on: date
     page: int
     section: str | None
@@ -133,7 +134,8 @@ class Searcher:
         conditions, filter_values = _filter_sql(filters)
         # Only fixed text from this file is put into the SQL. Every user value is a parameter.
         sql = template.format(
-            columns="p.id, d.file_name, d.title, d.issued_on, p.page, p.section, p.text",
+            columns="p.id, p.page, p.section, p.text, "
+            "d.file_name, d.title, d.publisher, d.issued_on",
             filters=conditions,
         )
         with self._engine.connect() as connection:
@@ -159,6 +161,7 @@ def _to_result(row: RowMapping) -> Result:
         part_id=row["id"],
         file_name=row["file_name"],
         title=row["title"],
+        publisher=row["publisher"],
         issued_on=row["issued_on"],
         page=row["page"],
         section=row["section"],

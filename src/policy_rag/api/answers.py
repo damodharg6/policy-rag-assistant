@@ -36,6 +36,7 @@ class AskRequest(BaseModel):
 class Source(BaseModel):
     number: int
     title: str
+    publisher: str
     issued_on: date
     page: int
     section: str | None
@@ -67,6 +68,7 @@ class ErrorMessage(BaseModel):
 class Document(BaseModel):
     file_name: str
     title: str
+    publisher: str
     issued_on: date
     topic: str
     page_count: int
@@ -88,7 +90,7 @@ class StoredDocuments:
         with self._engine.connect() as connection:
             rows = connection.execute(
                 text(
-                    "SELECT file_name, title, issued_on, topic, page_count "
+                    "SELECT file_name, title, publisher, issued_on, topic, page_count "
                     "FROM document ORDER BY title"
                 )
             ).mappings()
@@ -145,6 +147,7 @@ def _to_message(event: AnswerEvent) -> BaseModel:
                     Source(
                         number=number,
                         title=source.title,
+                        publisher=source.publisher,
                         issued_on=source.issued_on,
                         page=source.page,
                         section=source.section,

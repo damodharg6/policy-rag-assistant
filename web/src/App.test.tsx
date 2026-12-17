@@ -7,13 +7,14 @@ import { App } from "./App";
 const source = {
   number: 1,
   title: "KYC Direction",
+  publisher: "Reserve Bank of India",
   issued_on: "2016-02-25",
   page: 4,
   section: null,
   text: "Records shall be preserved for five years.",
 };
 const documents = [
-  { file_name: "kyc.pdf", title: "KYC Direction", issued_on: "2016-02-25", topic: "KYC", page_count: 9 },
+  { file_name: "kyc.pdf", title: "KYC Direction", publisher: "Reserve Bank of India", issued_on: "2016-02-25", topic: "KYC", page_count: 9 },
 ];
 let asked: unknown;
 

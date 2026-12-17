@@ -44,14 +44,17 @@ def replace_document(
     document_id = connection.execute(
         text(
             """
-            INSERT INTO document (file_name, title, issued_on, topic, fingerprint, page_count)
-            VALUES (:file_name, :title, :issued_on, :topic, :fingerprint, :page_count)
+            INSERT INTO document
+                (file_name, title, publisher, issued_on, topic, fingerprint, page_count)
+            VALUES
+                (:file_name, :title, :publisher, :issued_on, :topic, :fingerprint, :page_count)
             RETURNING id
             """
         ),
         {
             "file_name": record.file_name,
             "title": record.title,
+            "publisher": record.publisher,
             "issued_on": record.issued_on,
             "topic": record.topic,
             "fingerprint": document_fingerprint,

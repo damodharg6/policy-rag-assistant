@@ -107,6 +107,7 @@ class FakeDocuments:
             Document(
                 file_name="kyc.pdf",
                 title="KYC Direction",
+                publisher="Reserve Bank of India",
                 issued_on=date(2016, 2, 25),
                 topic="KYC",
                 page_count=9,
@@ -120,7 +121,9 @@ class ReadyDatabase:
 
 
 def found(text: str, score: float = 5.0, page: int = 4) -> Result:
-    return Result(1, "kyc.pdf", "KYC Direction", date(2016, 2, 25), page, "Records", text, score)
+    return Result(
+        1, "kyc.pdf", "KYC Direction", "RBI", date(2016, 2, 25), page, "Records", text, score
+    )
 
 
 def app_with(

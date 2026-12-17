@@ -19,7 +19,7 @@ def test_merging_is_repeatable_when_scores_are_equal() -> None:
 
 
 def _result(file_name: str, page: int) -> Result:
-    return Result(1, file_name, "T", date(2020, 1, 1), page, None, "text", 1.0)
+    return Result(1, file_name, "T", "RBI", date(2020, 1, 1), page, None, "text", 1.0)
 
 
 def test_the_right_page_of_the_wrong_document_does_not_count() -> None:

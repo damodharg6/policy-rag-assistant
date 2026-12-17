@@ -55,7 +55,7 @@ function SourceCard({ source, unused, opened }: CardProps) {
       </div>
       <blockquote className="mt-3 font-document whitespace-pre-line">{source.text}</blockquote>
       <p className="mt-3 text-sm text-muted">
-        Source: Reserve Bank of India{unused && ". Not used in the answer"}
+        Source: {source.publisher}{unused && ". Not used in the answer"}
       </p>
     </li>
   );
