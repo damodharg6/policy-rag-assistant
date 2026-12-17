@@ -1,8 +1,10 @@
 # Works with both the "docker compose" plugin and the separate "docker-compose" command.
 COMPOSE := $(shell docker compose version >/dev/null 2>&1 && echo "docker compose" || echo "docker-compose")
+# Kept outside the project: iCloud marks .venv as hidden on a Mac, and Python then skips the app.
+export UV_PROJECT_ENVIRONMENT ?= $(HOME)/.venvs/policy-rag-assistant
 API_PORT = $(shell sed -n 's/^API_PORT=//p' .env)
 
-.PHONY: help up down logs env install check test test-unit
+.PHONY: help up down logs env install check test test-unit test-models index page-check
 help: ## Show the commands
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed -E 's/:.*## /\t/' | expand -t 14
 
@@ -19,6 +21,12 @@ logs: ## Follow the logs
 env:
 	@python3 scripts/make_env.py
 
+index: ## Index the PDFs listed in data/documents.csv
+	uv run python -m policy_rag.documents.index
+
+page-check: ## Pick 20 random parts to check by hand
+	uv run python -m policy_rag.documents.page_check
+
 install: ## Install the Python packages for local work
 	uv sync --locked
 
@@ -33,3 +41,6 @@ test-unit: ## Fast tests, no database
 test: env ## All tests, with a real PostgreSQL
 	$(COMPOSE) up --detach --wait db
 	REQUIRE_DATABASE=1 uv run python -m pytest
+
+test-models: ## Tests with the real models (downloads them once)
+	uv run python -m pytest -m models

@@ -10,7 +10,9 @@ dependencies = [
     "psycopg[binary]==3.3.10",
     "pydantic==2.14.4",
     "pydantic-settings==2.16.4",
+    "pypdfium2==5.15.2",
     "sqlalchemy==2.1.10",
+    "tokenizers==0.23.3",
     "uvicorn==0.58.0",
 ]
 
@@ -19,6 +21,7 @@ dev = [
     "httpx2==2.18.1",
     "mypy==2.5.0",
     "pytest==9.2.0",
+    "reportlab==5.1.3",
     "ruff==0.17.7",
 ]
 
@@ -31,8 +34,11 @@ packages = ["src/policy_rag"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-ra --strict-markers"
-markers = ["integration: needs a real PostgreSQL with pgvector"]
+addopts = "-ra --strict-markers -m 'not models'"
+markers = [
+    "integration: needs a real PostgreSQL with pgvector",
+    "models: downloads and runs the real models",
+]
 
 [tool.ruff]
 line-length = 100
@@ -47,3 +53,7 @@ select = ["E", "F", "I", "B", "UP", "S", "SIM", "RUF"]
 [tool.mypy]
 strict = true
 files = ["src", "tests", "scripts"]
+
+[[tool.mypy.overrides]]
+module = ["pypdfium2.*", "reportlab.*"]
+ignore_missing_imports = true

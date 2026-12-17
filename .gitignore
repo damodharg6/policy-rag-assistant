@@ -20,3 +20,6 @@ __pycache__/
 node_modules/
 dist/
 .DS_Store
+
+# Your own answers from "make page-check" contain document text
+data/page-check*.md
