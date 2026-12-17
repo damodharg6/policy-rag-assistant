@@ -1,7 +1,7 @@
 """The endpoints used by the website."""
 
 import logging
-from collections.abc import Iterator
+from collections.abc import Generator, Iterator
 from datetime import date
 from typing import Annotated, Literal, Protocol
 
@@ -9,7 +9,7 @@ from fastapi import APIRouter
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field, StringConstraints, model_validator
 from sqlalchemy import Engine, text
-from sqlalchemy.exc import SQLAlchemyError
+from starlette.background import BackgroundTask
 
 from policy_rag.answers.citations import Statement
 from policy_rag.answers.llm import LanguageModelError
@@ -106,12 +106,18 @@ def answers_router(answers: Answers, documents: DocumentList) -> APIRouter:
     @router.post("/ask", response_class=StreamingResponse)
     def ask(request: AskRequest) -> StreamingResponse:
         """One JSON message per line: sources, then checked statements, then finished."""
-        return StreamingResponse(_messages(answers, request), media_type="application/x-ndjson")
+        messages = _messages(answers, request)
+        return StreamingResponse(
+            messages,
+            media_type="application/x-ndjson",
+            # When the reader leaves, stop the model too. Otherwise the next question has to wait.
+            background=BackgroundTask(messages.close),
+        )
 
     return router
 
 
-def _messages(answers: Answers, request: AskRequest) -> Iterator[str]:
+def _messages(answers: Answers, request: AskRequest) -> Generator[str]:
     filters = Filters(
         file_names=tuple(request.file_names),
         topic=request.topic,
@@ -124,9 +130,10 @@ def _messages(answers: Answers, request: AskRequest) -> Iterator[str]:
     except LanguageModelError as error:
         logger.warning("The language model failed: %s", error)
         yield ErrorMessage(message=str(error)).model_dump_json() + "\n"
-    except SQLAlchemyError:
-        logger.exception("Search failed")
-        message = "The search is not working right now. Please try again."
+    except Exception:
+        # The stream has already started, so this is the last chance to tell the reader.
+        logger.exception("The question failed")
+        message = "Something went wrong while answering. Check the logs, then try again."
         yield ErrorMessage(message=message).model_dump_json() + "\n"
 
 

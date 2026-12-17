@@ -78,9 +78,11 @@ class FakeModel:
         self._answer = answer
         self._error = error
         self.prompts: list[str] = []
+        self.rules: list[str] = []
 
     def stream(self, rules: str, prompt: str) -> Iterator[str]:
         self.prompts.append(prompt)
+        self.rules.append(rules)
         for start in range(0, len(self._answer), 3):
             yield self._answer[start : start + 3]
         if self._error:

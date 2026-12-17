@@ -9,6 +9,7 @@ import ollama
 CONTEXT_TOKENS = 4096  # five parts, the rules and the answer fit; more would only use memory
 MAX_ANSWER_TOKENS = 500
 TIMEOUT_SECONDS = 120
+CUT_SHORT = "The answer was cut short, so it may be incomplete. Try a narrower question."
 
 
 class LanguageModelError(RuntimeError):
@@ -27,6 +28,7 @@ class OllamaModel:
         self._model = model
 
     def stream(self, rules: str, prompt: str) -> Iterator[str]:
+        finished = False
         try:
             for piece in self._client.chat(
                 model=self._model,
@@ -43,13 +45,23 @@ class OllamaModel:
                 },
             ):
                 yield piece.message.content or ""
+                finished = piece.done is True and piece.done_reason != "length"
         except ollama.ResponseError as error:
             if error.status_code == 404:
                 raise LanguageModelError(
                     f"The language model is missing. Run: ollama pull {self._model}"
                 ) from error
             raise LanguageModelError("The language model failed. Please try again.") from error
+        except httpx.TimeoutException as error:
+            raise LanguageModelError(
+                "The language model took too long. Please try again."
+            ) from error
+        except httpx.RemoteProtocolError as error:
+            raise LanguageModelError(CUT_SHORT) from error
         except (ConnectionError, httpx.HTTPError) as error:
             raise LanguageModelError(
                 "The language model is not running. Start Ollama and try again."
             ) from error
+        if not finished:
+            # The last line may be half a rule, so this error stops it from being shown.
+            raise LanguageModelError(CUT_SHORT)

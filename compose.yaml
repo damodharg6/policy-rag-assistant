@@ -47,6 +47,7 @@ services:
       # Ollama runs on the Mac itself, because Docker on a Mac cannot use the Apple GPU.
       LLM_URL: ${LLM_URL_FROM_DOCKER:-http://host.docker.internal:11434}
       LLM_MODEL: ${LLM_MODEL:-qwen3.5:4b}
+      MINIMUM_EVIDENCE: ${MINIMUM_EVIDENCE:-0.0}
     volumes:
       - models:/models
     ports:

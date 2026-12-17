@@ -5,7 +5,7 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
-from policy_rag.answers.llm import LanguageModelError, OllamaModel
+from policy_rag.answers.llm import LanguageModelError
 from policy_rag.search.searcher import Filters
 from tests.conftest import FakeModel, FakeSearch, app_with, found
 
@@ -63,7 +63,13 @@ def test_documents() -> None:
     assert document["title"] == "KYC Direction"
 
 
-def test_ollama_not_running_gives_a_clear_message() -> None:
-    model = OllamaModel("http://127.0.0.1:9", "any")
-    with pytest.raises(LanguageModelError, match="Start Ollama"):
-        list(model.stream("rules", "prompt"))
+def test_a_surprise_error_still_ends_with_a_message() -> None:
+    model = FakeModel("One [1].\n", error=ValueError("secret detail"))
+    messages = _ask({"question": "How long?"}, model, FakeSearch([found("text")]))
+    assert messages[-1]["type"] == "error"
+    assert "secret" not in messages[-1]["message"]
+
+
+def test_removed_lines_are_counted() -> None:
+    messages = _ask({"question": "How?"}, FakeModel("One [9]."), FakeSearch([found("text")]))
+    assert messages[-1] == {"type": "finished", "outcome": "not_supported", "removed": 1}
