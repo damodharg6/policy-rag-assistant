@@ -55,7 +55,52 @@ def test_headings_start_a_new_part_and_carry_over_to_the_next_page() -> None:
         ("3. Banks shall verify the identity of every customer.", False),
         ("Part of the loan may be repaid early.", False),
         ("2016 was the first year", False),
+        ("Chapter 5", True),
+        ("ANNEX", True),
+        ("3. Definitions", True),
+        ("31 March 2025 in the case of existing customers", False),
+        ("5 Lakh in the case of individuals", False),
+        ("10.5 Lakh for a company", False),
+        ("Part A of this Direction shall apply mutatis mutandis to", False),
+        ("Schedule II of the Act, unless the customer submits", False),
+        ("schedule commercial banks shall ensure that", False),
+        ("46. Regulated Entities shall take the following steps", False),
+        ("Annex IV Digital KYC Process 88", False),
     ],
 )
 def test_is_heading(line: str, expected: bool) -> None:
     assert is_heading(line) is expected
+
+
+def test_a_short_clause_keeps_its_own_section() -> None:
+    settings = SplitSettings(max_tokens=100, overlap_tokens=6, min_tokens=50)
+    pages = [
+        Page(1, "Chapter II\n20. Record Retention\nRecords shall be kept for"),
+        Page(2, "five years.\n21. Reporting\nBanks shall report."),
+        Page(3, "Reports go to the head office."),
+    ]
+    parts = split_pages(pages, count_words, settings)
+    assert [part.section for part in parts] == [
+        "20. Record Retention",
+        "20. Record Retention",
+        "21. Reporting",
+    ]
+
+
+def test_an_amount_stays_with_its_sentence() -> None:
+    settings = SplitSettings(max_tokens=12, overlap_tokens=0, min_tokens=3)
+    text = (
+        "12. The bank shall pay a penalty of Rs. 10,00,000 each day. See No. 5 and para. 3 of it."
+    )
+    parts = split_pages([Page(1, text)], count_words, settings)
+    assert [part.text for part in parts] == [
+        "12. The bank shall pay a penalty of Rs. 10,00,000 each day.",
+        "See No. 5 and para. 3 of it.",
+    ]
+
+
+def test_a_short_title_before_the_first_heading_does_not_hide_the_section() -> None:
+    page = Page(1, "Master Direction.\nChapter I\n1. Records\nBanks shall keep records.")
+    settings = SplitSettings(max_tokens=100, overlap_tokens=6, min_tokens=50)
+    [part] = split_pages([page], count_words, settings)
+    assert part.section == "Chapter I"

@@ -8,16 +8,32 @@ from policy_rag.documents.models import Page, Part
 
 CountTokens = Callable[[str], int]
 
-SENTENCE_END = re.compile(r"(?<=[.;:?!])\s+(?=[A-Z0-9(\"“])")
-NAMED_HEADING = re.compile(r"^(chapter|part|annex|annexure|appendix|schedule)\b[^.;]{0,90}$", re.I)
-NUMBERED_HEADING = re.compile(r"^(\d{1,2}(\.\d{1,2}){0,3}\.?|[A-Z]\.)\s+[A-Z][^.;:]{2,90}$")
+SENTENCE_END = re.compile(r"(?<=[.;:?!])\s+(?=[A-Z0-9(\"\u201c])")
+# A full stop here does not end a sentence: "Rs. 500", "No. 5", "para. 3", and a rule's own "12."
+NOT_AN_END = re.compile(
+    r"(?:^|[\s(])(?:rs|nos?|paras?|secs?|cl|e\.g|i\.e|viz|dr|mr|ms|\d{1,3}(?:\.\d+)*)\.$",
+    re.IGNORECASE,
+)
+
+NAMED_HEADING = re.compile(
+    r"^(?:chapter|part|annex|annexure|appendix|schedule)"
+    r"(?:\s*[-\u2013]?\s*(?:[IVXL]+|\d{1,3}|[A-Z])\b[^.;,]{0,90})?$"
+)
+NUMBERED_HEADING = re.compile(r"^(?:\d{1,3}\.(?:\d{1,2}\.?){0,3}|[A-Z]\.)\s+[A-Z][^.;:]{2,90}$")
+# Words of a full sentence, an amount such as "10.5 Lakh", or the page number in a list of contents.
+NOT_A_HEADING = re.compile(
+    r"\b(?:shall|may|must|will|is|are|has|have|of this|of the act)\b"
+    r"|^[\d.]+\s+(?:lakh|crore|per cent|days|months|years)\b"
+    r"|[^\W\d]\s+\d{1,3}$",
+    re.IGNORECASE,
+)
 
 
 @dataclass(frozen=True)
 class SplitSettings:
     max_tokens: int = 320  # the model reads at most 512, and the question needs room too
     overlap_tokens: int = 60  # repeat a little, so a rule cut in two can still be found
-    min_tokens: int = 40  # smaller pieces stay together with the next heading
+    min_tokens: int = 20  # a smaller piece stays together with the next heading
 
 
 def split_pages(
@@ -25,33 +41,55 @@ def split_pages(
 ) -> list[Part]:
     settings = settings or SplitSettings()
     parts: list[Part] = []
-    section: str | None = None
+    section: str | None = None  # a section carries over from the page before
     for page in pages:
-        for block_section, text in _blocks(page, section, count_tokens, settings.min_tokens):
-            section = block_section
-            for piece in _pack(text, count_tokens, settings):
-                parts.append(Part(len(parts), page.number, section, piece))
+        blocks, section = _blocks(page, section, count_tokens, settings.min_tokens)
+        for block in blocks:
+            for piece in _pack(block.text, count_tokens, settings):
+                parts.append(Part(len(parts), page.number, block.section, piece))
     return parts
 
 
 def is_heading(line: str) -> bool:
-    return bool(NAMED_HEADING.match(line) or NUMBERED_HEADING.match(line))
+    if NOT_A_HEADING.search(line) and not re.fullmatch(r"\w+\s+\d{1,3}", line):
+        return False
+    # "Part A" is a heading, and "part a" in the middle of a sentence is not.
+    first, _, rest = line.partition(" ")
+    named = line[:1].isupper() and NAMED_HEADING.match(f"{first.casefold()} {rest}".strip())
+    return bool(named or NUMBERED_HEADING.match(line))
+
+
+@dataclass(frozen=True)
+class _Block:
+    section: str | None
+    text: str
 
 
 def _blocks(
     page: Page, section: str | None, count_tokens: CountTokens, min_tokens: int
-) -> Iterator[tuple[str | None, str]]:
-    """Cut one page at its headings. A section carries over from the page before."""
+) -> tuple[list[_Block], str | None]:
+    """Cut one page at its headings. Also return the section that is still open at the end.
+
+    A block belongs to the section of its first words, not to a heading that comes later in it.
+    """
+    blocks: list[_Block] = []
     lines: list[str] = []
+    block_section = latest = section
+    only_headings = True
     for line in page.text.splitlines():
-        if is_heading(line):
-            if lines and count_tokens(" ".join(lines)) >= min_tokens:
-                yield section, " ".join(lines)
-                lines = []
-            section = line
+        heading = is_heading(line)
+        if heading:
+            if not only_headings and count_tokens(" ".join(lines)) >= min_tokens:
+                blocks.append(_Block(block_section, " ".join(lines)))
+                lines, only_headings = [], True
+            latest = line
+        if only_headings or block_section is None:
+            block_section = latest
+        only_headings = only_headings and heading
         lines.append(line)
     if lines:
-        yield section, " ".join(lines)
+        blocks.append(_Block(block_section, " ".join(lines)))
+    return blocks, latest
 
 
 def _pack(text: str, count_tokens: CountTokens, settings: SplitSettings) -> Iterator[str]:
@@ -83,11 +121,21 @@ def _overlap(
 
 
 def _sentences(text: str, count_tokens: CountTokens, max_tokens: int) -> Iterator[str]:
-    for sentence in SENTENCE_END.split(text):
+    for sentence in _split_sentences(text):
         if count_tokens(sentence) <= max_tokens:
             yield sentence
         else:
             yield from _split_long(sentence.split(" "), count_tokens, max_tokens)
+
+
+def _split_sentences(text: str) -> list[str]:
+    sentences: list[str] = []
+    for piece in SENTENCE_END.split(text):
+        if sentences and NOT_AN_END.search(sentences[-1]):
+            sentences[-1] += " " + piece
+        else:
+            sentences.append(piece)
+    return sentences
 
 
 def _split_long(words: list[str], count_tokens: CountTokens, max_tokens: int) -> Iterator[str]:

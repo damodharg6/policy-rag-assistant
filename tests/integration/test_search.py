@@ -73,6 +73,23 @@ def test_strange_questions_are_safe(engine: Engine, method: Method, question: st
     assert searcher.search("records", Method.KEYWORD)
 
 
+def test_more_matching_words_beat_one_repeated_word(
+    empty_database_url: URL, tmp_path: Path, make_pdf: MakePdf
+) -> None:
+    migrate(empty_database_url)
+    engine = build_engine(empty_database_url)
+    repeated = " ".join(["The bank met the bank near the other bank."] * 3)
+    make_pdf(
+        "a.pdf", [[repeated], ["A bank shall keep each record as long as", "the account is open."]]
+    )
+    (tmp_path / "list.csv").write_text("file_name,title,issued_on,topic\na.pdf,A,2020-01-01,A\n")
+    index_documents(engine, tmp_path / "list.csv", tmp_path, FakeEmbedder(), count_words)
+    searcher = Searcher(engine, FakeEmbedder(), FakeReranker("x"))
+    [first, _] = searcher.search("How long must a bank keep records?", Method.KEYWORD)
+    engine.dispose()
+    assert first.page == 2
+
+
 def test_scores(engine: Engine) -> None:
     questions = [
         Question("q1", Split.DEV, "How long are records kept?", "kyc.pdf", frozenset({2}), ""),

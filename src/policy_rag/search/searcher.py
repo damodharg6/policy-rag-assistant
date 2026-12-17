@@ -96,10 +96,11 @@ class Searcher:
 
     def _keyword(self, question: str, filters: Filters) -> list[Result]:
         # plainto_tsquery asks for every word. A question rarely shares every word with the rule,
-        # so any word may match, and ts_rank_cd puts the parts with more matches first.
+        # so any word may match. ts_rank puts parts with more different words first. ts_rank_cd does
+        # not: a part that repeats "bank" eight times would beat the part with the answer.
         return self._query(
             """
-            SELECT {columns}, ts_rank_cd(p.keywords, q.query, 1) AS score
+            SELECT {columns}, ts_rank(p.keywords, q.query, 1) AS score
             FROM part p
             JOIN document d ON d.id = p.document_id
             CROSS JOIN (
