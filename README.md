@@ -1,97 +1,126 @@
 # Policy RAG Assistant
 
-Ask a question about RBI rules in plain English and get an answer with the exact document and
-page, or an honest "I don't know".
+[![CI](https://github.com/damodharg6/policy-rag-assistant/actions/workflows/ci.yml/badge.svg)](https://github.com/damodharg6/policy-rag-assistant/actions/workflows/ci.yml)
 
-> For study only. This is not legal or financial advice. Source documents: Reserve Bank of India.
+Ask a question about Reserve Bank of India (RBI) rules in plain English. Get an answer with the exact
+document and page for every sentence, or an honest "I don't know".
 
-## The problem
+Everything runs on your own computer: the database, the search models and the language model.
 
-RBI rules are long documents. Finding one rule takes time, and a normal chatbot may invent an
-answer. This assistant searches the real documents first. A language model then answers only from
-what was found, and code checks every source it gives.
+> For study only. This is not legal or financial advice, and it is not connected to the RBI.
 
-## Progress
+## Why I built it
 
-| Phase | What it adds | Status |
-| --- | --- | --- |
-| 1. Setup | Database, API, health check, tests, CI | Done on my Mac; CI runs after the first push |
-| 2. Document pipeline | Read PDFs, split them, keep page numbers | Built and tested with made-up PDFs; real RBI files are next |
-| 3. Search | Keyword, meaning and hybrid search, then re-ranking | Built and tested; scores need the real questions |
-| 4. Answers | Cited answers, citation check, "I don't know" | Built and tested with a fake model; not yet run with a real one |
-| 5. Website | Chat with a source panel | In progress |
-| 6. Evaluation | Real scores on 100 questions | Planned |
+RBI rules are long documents, and finding one rule takes time. A general chatbot answers quickly, but it
+can invent a rule or a page number. This project searches the real documents first, lets a language model
+answer only from what was found, and then checks every source in code before anything is shown.
 
-## Workflow
+## What it does
+
+- **Reads PDFs page by page**, so each piece of text keeps its exact page number.
+- **Combines keyword and meaning search**, then re-ranks the results and keeps the best five.
+- **Checks every sentence.** A sentence with a missing or made-up source is removed before you see it.
+- **Says "I don't know"** when the evidence is weak or the documents do not answer the question.
+- **Shows the source text** next to the answer, so you can check it in one click.
+- **Filters** by document, topic and date.
+- **Treats documents as data.** Tests include a PDF that tries to give the model new orders.
+
+## How it works
 
 ```mermaid
 flowchart LR
-    PDF["RBI PDFs"] --> SPLIT["Read and split<br/>(phase 2)"]
-    SPLIT --> DB[("PostgreSQL + pgvector<br/>(phase 1)")]
-    Q["Question"] --> SEARCH["Keyword + meaning search<br/>(phase 3)"]
-    DB --> SEARCH --> RERANK["Re-rank, keep best 5<br/>(phase 3)"]
-    RERANK --> LLM["Local LLM answers<br/>(phase 4)"]
-    LLM --> CHECK["Check every citation<br/>(phase 4)"]
-    CHECK --> ANSWER["Answer + page,<br/>or I don't know"]
+    subgraph Prepare
+        PDF["RBI PDFs"] --> SPLIT["Read pages,<br/>split into parts"]
+        SPLIT --> EMBED["Make vectors"]
+    end
+    EMBED --> DB[("PostgreSQL<br/>+ pgvector")]
+    subgraph Ask
+        Q["Question"] --> SEARCH["Keyword search +<br/>meaning search"]
+        SEARCH --> RERANK["Re-rank,<br/>keep best 5"]
+        RERANK -->|strong evidence| LLM["Local LLM<br/>writes lines"]
+        LLM --> CHECK{"Every source<br/>real?"}
+    end
+    DB --> SEARCH
+    CHECK -->|yes| ANSWER["Show the line<br/>with its page"]
+    CHECK -->|no| REMOVE["Remove the line"]
+    RERANK -->|weak evidence| IDK["I don't know"]
+    REMOVE -->|nothing left| IDK
 ```
+
+| Part | Technology |
+| --- | --- |
+| API | Python 3.12, FastAPI, Pydantic, SQLAlchemy, Alembic |
+| Storage and search | PostgreSQL 18, pgvector, full-text search |
+| Models | `BAAI/bge-small-en-v1.5` (vectors), `BAAI/bge-reranker-base` (re-ranking), `qwen3.5:4b` in Ollama (answers) |
+| Website | React, TypeScript, Vite, Tailwind CSS |
+| Quality | pytest, Vitest, mypy (strict), Ruff, Docker Compose, GitHub Actions |
 
 ## Start it
 
-You need Docker with Compose, Python 3 and `make`. For local work you also need
-[uv](https://docs.astral.sh/uv/). Python packages go in `~/.venvs`, not in the project, because
-iCloud hides `.venv` folders on a Mac and Python then cannot find the app.
+You need Docker with Compose, Python 3, `make`, [uv](https://docs.astral.sh/uv/), Node.js 26 and
+[Ollama](https://ollama.com).
 
 ```bash
+git clone https://github.com/damodharg6/policy-rag-assistant.git
+cd policy-rag-assistant
+make install
+ollama pull qwen3.5:4b
 make up
 ```
 
-This creates `.env` with a random database password, builds the app, prepares the database and
-waits until everything is healthy. Then open <http://127.0.0.1:8010/docs>.
+`make up` creates `.env` with a random database password, builds the app, prepares the database and waits
+until everything is healthy. Then open <http://127.0.0.1:8010>. The API documentation is at `/docs`.
 
-| Command | What it does |
-| --- | --- |
-| `make up` / `make down` | Start or stop everything. Your data is kept |
-| `make install` | Install the Python packages for local work (needs [uv](https://docs.astral.sh/uv/)) |
-| `make test` | All tests, with a real PostgreSQL |
-| `make test-unit` | Fast tests, no database |
-| `make test-models` | Tests with the real models. Downloads them once |
-| `make index` | Read, split and store new or changed PDFs |
-| `make page-check` | Pick 20 random parts to check by hand |
-| `make eval-search` | Compare the four search methods on the test questions |
-| `make check` | Formatting, lint and types |
+Ollama runs outside Docker because Docker on a Mac cannot use the Apple GPU. The first question is slow:
+it downloads about 1.1 GB of search models, once.
 
-## Add documents
+### Add documents
 
-1. Download the PDFs by hand from the RBI website and put them in `data/pdfs`. Git ignores them.
+The PDFs are not in this repository.
+
+1. Download the PDFs by hand from the RBI website and put them in `data/pdfs`.
 2. Add one line per file to `data/documents.csv`: `file_name,title,issued_on,topic`.
 3. Run `make index`. Files that have not changed are skipped.
 4. Run `make page-check` to get 20 random parts, and check by hand that each page is right.
 
-The page number is counted from the first page of the file. It can differ from the number printed
-on the paper.
+The page number is counted from the first page of the file. It can differ from the number printed on the
+paper.
 
-## How search works
+## Commands
 
-1. **Keyword search** finds parts that share words with the question (PostgreSQL full-text search).
-2. **Meaning search** finds parts that say the same thing in other words (`BAAI/bge-small-en-v1.5`).
-3. **Hybrid** merges both lists by position, so a part found by both moves up.
-4. **Re-ranking** reads the question together with each of the best 20 parts and keeps the best 5
-   (`BAAI/bge-reranker-base`).
+| Command | What it does |
+| --- | --- |
+| `make up` / `make down` | Start or stop everything. Your data is kept |
+| `make index` | Read, split and store new or changed PDFs |
+| `make page-check` | Pick 20 random parts to check by hand |
+| `make eval-search` | Compare the four search methods on the test questions |
+| `make check` | Formatting, lint and types |
+| `make test` | All Python tests, with a real PostgreSQL |
+| `make test-unit` | Fast Python tests, no database |
+| `make test-web` | Website tests |
+| `make test-models` | Tests with the real search models |
+| `make web-dev` | Website with live reload |
 
-You can filter by document, topic or date. `make eval-search` compares all four on the questions in
-`eval/questions.csv`.
+## Status and results
 
-## How answers are checked
+| Phase | Status |
+| --- | --- |
+| 1. Setup, database, health checks | Done |
+| 2. Read and split PDFs with exact pages | Built and tested. The 20-part check on real RBI files is next |
+| 3. Keyword, meaning, hybrid and re-ranked search | Built and tested |
+| 4. Cited answers with checks | Built and tested with a fake model. The run with a real one is next |
+| 5. Website | Built and tested |
+| 6. Evaluation on 100 questions | Next |
 
-The model writes one sentence per line and ends it with source numbers. Code checks each line before
-it is shown. A line with a missing or made-up source is removed. If nothing is left, or the evidence is
-weak, the answer is "I don't know".
+There are no accuracy numbers yet, because the evaluation has not been run. They will be added to
+[docs/results.md](docs/results.md) with the command, date and machine. The goals are:
 
-The language model runs on your own computer with [Ollama](https://ollama.com), outside Docker:
-
-```bash
-ollama pull qwen3.5:4b
-```
+| Measure | Goal | Result |
+| --- | --- | --- |
+| Correct source in the top 5 | 90% or more | Not measured yet |
+| Citations that support the sentence | 95% or more | Not measured yet |
+| Correct "I don't know" | 90% or more | Not measured yet |
+| Answer time, p95 | Record it | Not measured yet |
 
 ## Design decisions
 
@@ -103,11 +132,11 @@ ollama pull qwen3.5:4b
 - [0006: Check every sentence before showing it](docs/adr/0006-check-before-showing.md)
 - [0007: A local language model, run outside Docker](docs/adr/0007-local-language-model.md)
 
-Measured results go in [docs/results.md](docs/results.md). Nothing is claimed here before it is measured.
-
 ## Known limits
 
 - The check proves that a source is real, not that it supports the sentence. Read the source too.
+- Each question is answered on its own. The assistant does not remember the question before it.
 - Scanned PDFs are refused, because reading pictures (OCR) is not built.
 - Tables are read as plain lines of text, so their columns are lost.
-- Tested on one machine so far: Apple M2, 16 GB RAM.
+- It is a single-user app for your own computer. It has no login.
+- Tested on one Mac so far: Apple M2, 16 GB RAM.
