@@ -9,7 +9,7 @@ from policy_rag.db import build_engine
 from policy_rag.documents.index import index_documents
 from policy_rag.evaluation.questions import Question, Split
 from policy_rag.evaluation.search_scores import score_method, to_markdown
-from policy_rag.search.searcher import CANDIDATES, Filters, Method, Searcher
+from policy_rag.search.searcher import RERANKED, Filters, Method, Searcher
 from tests.conftest import FakeEmbedder, FakeReranker, MakePdf, count_words
 from tests.integration.conftest import migrate
 
@@ -60,7 +60,7 @@ def test_the_reranker_sees_a_fixed_number_of_parts(engine: Engine) -> None:
     reranker = FakeReranker("x")
     results = Searcher(engine, FakeEmbedder(), reranker).search("audits and records", limit=5)
     assert len(results) == 5
-    assert reranker.calls == [CANDIDATES]
+    assert reranker.calls == [RERANKED]
 
 
 @pytest.mark.parametrize(

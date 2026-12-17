@@ -12,6 +12,9 @@ from sqlalchemy import Engine, RowMapping, text
 from policy_rag.search.models import Embedder, Reranker
 
 CANDIDATES = 20  # how many each search passes on to the next step
+# The re-ranker is slow, so it reads only the best of them. On 26 development questions, the
+# first 10 held the right page as often as the first 20.
+RERANKED = 10
 RRF_CONSTANT = 60  # the usual value: stops first place in one list from winning alone
 
 
@@ -79,7 +82,7 @@ class Searcher:
             case Method.HYBRID:
                 return self._hybrid(question, filters)[:limit]
             case Method.RERANKED:
-                return self._rerank(question, self._hybrid(question, filters)[:CANDIDATES])[:limit]
+                return self._rerank(question, self._hybrid(question, filters)[:RERANKED])[:limit]
 
     def _hybrid(self, question: str, filters: Filters) -> list[Result]:
         lists = [self._keyword(question, filters), self._vector(question, filters)]

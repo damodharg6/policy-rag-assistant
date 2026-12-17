@@ -23,7 +23,7 @@ endif
 COMPOSE := $(shell docker compose version >/dev/null 2>&1 && echo "docker compose" || echo "docker-compose")
 API_PORT = $(shell sed -n 's/^API_PORT=//p' .env)
 
-.PHONY: help up down logs env install check test test-unit test-models test-llm llm index sample sample-remove page-check eval-search web-dev test-web demo-data
+.PHONY: help up down logs env install check test test-unit test-models test-llm llm index sample sample-remove page-check eval-search eval web-dev test-web demo-data
 help: ## Show the commands
 	@grep -hE '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed -E 's/:.*## /\t/' | expand -t 14
 
@@ -52,6 +52,9 @@ sample: ## Add three invented practice documents to try the app
 
 sample-remove: ## Remove the practice documents
 	uv run python -m scripts.sample --remove
+
+eval: ## Ask every development question and save the scores (needs make llm)
+	uv run python -m policy_rag.evaluation.answer_scores
 
 page-check: ## Pick 20 random parts to check by hand
 	uv run python -m policy_rag.documents.page_check

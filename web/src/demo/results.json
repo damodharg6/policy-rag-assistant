@@ -1,0 +1,44 @@
+{
+  "date": "2026-12-17",
+  "questions": "dev",
+  "search": [
+    {
+      "method": "keyword",
+      "found": 16,
+      "of": 26,
+      "mean_reciprocal_rank": 0.495,
+      "p95_ms": 4
+    },
+    {
+      "method": "vector",
+      "found": 22,
+      "of": 26,
+      "mean_reciprocal_rank": 0.729,
+      "p95_ms": 22
+    },
+    {
+      "method": "hybrid",
+      "found": 21,
+      "of": 26,
+      "mean_reciprocal_rank": 0.604,
+      "p95_ms": 42
+    },
+    {
+      "method": "reranked",
+      "found": 24,
+      "of": 26,
+      "mean_reciprocal_rank": 0.792,
+      "p95_ms": 6722
+    }
+  ],
+  "answered_with_right_page": {
+    "right": 13,
+    "of": 26
+  },
+  "said_i_dont_know": {
+    "right": 6,
+    "of": 6
+  },
+  "median_seconds": 4.7,
+  "p95_seconds": 17.2
+}

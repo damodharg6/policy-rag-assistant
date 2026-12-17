@@ -4,6 +4,7 @@ import { fireEvent } from "@testing-library/react";
 import { act } from "react";
 import { expect, test, vi } from "vitest";
 import { DemoPage } from "./DemoPage";
+import results from "./results.json";
 
 async function goToLastStep() {
   const next = screen.getByRole("button", { name: "Next step" }) as HTMLButtonElement;
@@ -56,4 +57,11 @@ test("the film plays at real speed", () => {
   const position = screen.getByLabelText<HTMLInputElement>("Position in the film");
   expect(Number(position.value)).toBeCloseTo(10, 0);
   vi.unstubAllGlobals();
+});
+
+test("the results come from the saved file", () => {
+  render(<DemoPage />);
+  const best = results.search.find((item) => item.method === "reranked")!;
+  expect(screen.getByText(`(${best.found} of ${best.of})`)).toBeTruthy();
+  expect(screen.getByText(/development questions/)).toBeTruthy();
 });

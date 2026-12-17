@@ -1,4 +1,5 @@
 import { Film } from "./Film";
+import { Results } from "./Results";
 import { Walkthrough } from "./Walkthrough";
 
 const REPOSITORY = "https://github.com/damodharg6/policy-rag-assistant";
@@ -62,6 +63,8 @@ export function DemoPage() {
 
         <Walkthrough />
 
+        <Results />
+
         <section className="grid gap-x-12 gap-y-4 py-14 lg:grid-cols-[1fr_2fr]">
           <h2 className="text-3xl font-bold text-balance">Why this project exists</h2>
           <div className="max-w-prose space-y-4 text-lg">
@@ -115,8 +118,9 @@ export function DemoPage() {
           <h2 className="text-3xl font-bold text-balance">What is not proven yet</h2>
           <div className="max-w-prose space-y-4 text-lg">
             <p>
-              There are no accuracy numbers yet. The plan is 100 questions checked by hand, with 30
-              kept aside for the final test. Results will be published even if they miss the goals.
+              The numbers above are a first look, not a final score. The plan is 100 questions
+              checked by hand, with 30 kept aside for the final test. Results will be published even
+              if they miss the goals.
             </p>
             <p>
               The check proves that a source is real. It does not prove that the source supports the

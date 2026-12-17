@@ -21,8 +21,9 @@ class Settings(BaseSettings):
     llm_url: str = "http://localhost:11434"
     llm_model: str = "qwen3.5:4b"
     # Re-ranker score of the best part. Below it we say "I don't know" without asking the model.
-    # A starting value: phase 6 sets it with the development questions.
-    minimum_evidence: float = 0.0
+    # It only stops clearly unrelated questions. On 32 development questions the scores of answerable
+    # (-6.3 and up) and unanswerable ones (up to -1.9) overlap, so the model must decide the rest.
+    minimum_evidence: float = -7.0
 
     web_folder: Path | None = None  # the built website; not needed for local API work
 

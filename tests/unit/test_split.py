@@ -104,3 +104,30 @@ def test_a_short_title_before_the_first_heading_does_not_hide_the_section() -> N
     settings = SplitSettings(max_tokens=100, overlap_tokens=6, min_tokens=50)
     [part] = split_pages([page], count_words, settings)
     assert part.section == "Chapter I"
+
+
+def test_the_first_line_of_a_long_rule_is_not_a_heading() -> None:
+    # Both are real line breaks from RBI documents.
+    page = Page(
+        1,
+        "A. Role of Board\n15. A detailed memorandum reviewing customer service aspects of a\n"
+        "bank shall be sent.\n25. The provisions regarding the obligations to the staff\n"
+        "under the rules shall apply.",
+    )
+    parts = split_pages([page], count_words, SplitSettings(100, 6, 5))
+    assert {part.section for part in parts} == {"A. Role of Board"}
+
+
+def test_a_list_of_contents_is_not_a_source() -> None:
+    contents = "B. Applicability........ 4\nChapter III- Policy\u2026\u2026\u2026.21"
+    pages = [Page(1, f"Table of Contents\n{contents}"), Page(2, contents), Page(3, "A rule.")]
+    parts = split_pages(pages, count_words, SMALL)
+    assert [(part.page, part.text) for part in parts] == [(1, "Table of Contents"), (3, "A rule.")]
+
+
+def test_a_title_may_be_followed_by_a_list() -> None:
+    page = Page(
+        1, "9.1 Small PPIs\nThe limit is low here.\n9.2 Full-KYC PPIs\na) Banks may issue them."
+    )
+    parts = split_pages([page], count_words, SplitSettings(100, 6, 5))
+    assert [part.section for part in parts] == ["9.1 Small PPIs", "9.2 Full-KYC PPIs"]

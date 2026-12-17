@@ -10,7 +10,7 @@ from policy_rag.documents.split import SplitSettings
 from policy_rag.search.models import Vector
 
 # Raise this when reading or splitting changes, so every document is indexed again.
-PIPELINE_VERSION = 3
+PIPELINE_VERSION = 5
 
 
 def fingerprint(

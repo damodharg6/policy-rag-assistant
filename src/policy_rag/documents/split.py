@@ -3,6 +3,7 @@
 import re
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
+from itertools import zip_longest
 
 from policy_rag.documents.models import Page, Part
 
@@ -25,6 +26,16 @@ NOT_A_HEADING = re.compile(
     r"\b(?:shall|may|must|will|is|are|has|have|of this|of the act)\b"
     r"|^[\d.]+\s+(?:lakh|crore|per cent|days|months|years)\b"
     r"|[^\W\d]\s+\d{1,3}$",
+    re.IGNORECASE,
+)
+
+# A line from a list of contents, "B. Applicability ..... 4", repeats a heading and has no rule.
+CONTENTS_LINE = re.compile(r"(?:\.{5,}|\u2026{2,})[.\u2026\s]*\d{1,3}$")
+# The first point of a list, such as "a) Banks" or "ii. Banks", comes after a title.
+LIST_ITEM = re.compile(r"[a-z]{1,4}[.)]\s")
+# A title does not end with these words, so the sentence goes on in the next line.
+UNFINISHED = re.compile(
+    r"(?:[,/-]|\b(?:a|an|the|of|to|for|and|or|in|on|by|with|as|at|any|its|from|under|that|which))$",
     re.IGNORECASE,
 )
 
@@ -59,6 +70,12 @@ def is_heading(line: str) -> bool:
     return bool(named or NUMBERED_HEADING.match(line))
 
 
+def _goes_on(line: str, following: str) -> bool:
+    # Lines from a list of contents, "B. Applicability ..... 4", repeat a heading and hold no rule.
+    goes_on = following[:1].islower() and not LIST_ITEM.match(following)
+    return goes_on or UNFINISHED.search(line) is not None
+
+
 @dataclass(frozen=True)
 class _Block:
     section: str | None
@@ -76,8 +93,9 @@ def _blocks(
     lines: list[str] = []
     block_section = latest = section
     only_headings = True
-    for line in page.text.splitlines():
-        heading = is_heading(line)
+    rows = [line for line in page.text.splitlines() if not CONTENTS_LINE.search(line)]
+    for line, following in zip_longest(rows, rows[1:], fillvalue=""):
+        heading = is_heading(line) and not _goes_on(line, following)
         if heading:
             if not only_headings and count_tokens(" ".join(lines)) >= min_tokens:
                 blocks.append(_Block(block_section, " ".join(lines)))

@@ -152,7 +152,7 @@
       }
     ],
     "best_score": 5.1,
-    "minimum_evidence": 0.0
+    "minimum_evidence": -7.0
   },
   {
     "id": "attack",
@@ -296,7 +296,7 @@
       }
     ],
     "best_score": 2.8,
-    "minimum_evidence": 0.0
+    "minimum_evidence": -7.0
   },
   {
     "id": "unknown",
@@ -417,6 +417,6 @@
     },
     "lines": [],
     "best_score": -7.6,
-    "minimum_evidence": 0.0
+    "minimum_evidence": -7.0
   }
 ]
