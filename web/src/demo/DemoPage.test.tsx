@@ -1,6 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { expect, test } from "vitest";
+import { fireEvent } from "@testing-library/react";
+import { act } from "react";
+import { expect, test, vi } from "vitest";
 import { DemoPage } from "./DemoPage";
 
 async function goToLastStep() {
@@ -28,4 +30,30 @@ test("says I don't know when the evidence is weak", async () => {
   await userEvent.click(screen.getByRole("button", { name: "The answer is not there" }));
   await goToLastStep();
   expect(screen.getByText("I don’t know.")).toBeTruthy();
+});
+
+test("the film shows each step at its time and can be read as text", () => {
+  render(<DemoPage />);
+  const position = screen.getByLabelText("Position in the film");
+  expect(screen.getByRole("button", { name: "Play" })).toBeTruthy();
+  fireEvent.change(position, { target: { value: "42.5" } });
+  expect(screen.getByText("There is no source 8. Removed.").getAttribute("opacity")).toBe("1");
+  fireEvent.change(position, { target: { value: "50" } });
+  expect(screen.getByRole("button", { name: "Replay" })).toBeTruthy();
+  expect(screen.getByText("Read the steps as text")).toBeTruthy();
+});
+
+test("the film plays at real speed", () => {
+  const frames: FrameRequestCallback[] = [];
+  vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => frames.push(callback));
+  vi.stubGlobal("cancelAnimationFrame", () => {});
+  render(<DemoPage />);
+  fireEvent.click(screen.getByRole("button", { name: "Play" }));
+  const start = performance.now();
+  act(() => {
+    for (let second = 1; second <= 10; second++) frames.shift()?.(start + second * 1000);
+  });
+  const position = screen.getByLabelText<HTMLInputElement>("Position in the film");
+  expect(Number(position.value)).toBeCloseTo(10, 0);
+  vi.unstubAllGlobals();
 });

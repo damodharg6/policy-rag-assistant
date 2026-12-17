@@ -16,7 +16,7 @@ from alembic.config import Config
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.platypus import Flowable, PageBreak, Paragraph, SimpleDocTemplate, Spacer
-from sqlalchemy import text
+from sqlalchemy import Engine, text
 
 from policy_rag.answers.citations import check_line
 from policy_rag.config import get_settings
@@ -29,6 +29,8 @@ from policy_rag.search.searcher import Method, Searcher
 ROOT = Path(__file__).resolve().parent.parent
 DATABASE = "policy_rag_demo"
 OUTPUT = ROOT / "web" / "src" / "demo" / "examples.json"
+FILM = ROOT / "web" / "src" / "demo" / "film.json"
+FILM_NUMBERS = 24  # how many of the 384 numbers the film draws for each part
 
 PUBLISHER = "Invented practice text, not a real rule"
 TOPIC = "Practice"
@@ -143,6 +145,7 @@ def main() -> int:
             raise RuntimeError(f"Could not index: {report.failed}")
         searcher = Searcher(demo, embedder, LocalReranker())
         examples = [_run(searcher, example) for example in EXAMPLES]
+        film = _film(demo, embedder, examples[0])
     finally:
         demo.dispose()
         with admin.connect() as connection:
@@ -150,7 +153,8 @@ def main() -> int:
         admin.dispose()
 
     OUTPUT.write_text(json.dumps(examples, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    sys.stdout.write(f"Wrote {OUTPUT.relative_to(ROOT)}\n")
+    FILM.write_text(json.dumps(film, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    sys.stdout.write(f"Wrote {OUTPUT.relative_to(ROOT)} and {FILM.relative_to(ROOT)}\n")
     return 0
 
 
@@ -171,6 +175,38 @@ def write_documents(folder: Path) -> None:
         SimpleDocTemplate(str(folder / file_name), pagesize=A4).build(flow)
     with (folder / "documents.csv").open("w", newline="", encoding="utf-8") as file:
         csv.writer(file).writerows(rows)
+
+
+def _film(engine: Engine, embedder: LocalEmbedder, example: dict[str, object]) -> dict[str, object]:
+    """The real numbers drawn in the film: each part's vector and its closeness to the question."""
+    question = embedder.embed_question(str(example["question"]))
+    with engine.connect() as connection:
+        rows = connection.execute(
+            text(
+                """
+                SELECT p.id, d.title, p.page, p.section, p.text, p.embedding::text AS vector,
+                       1 - (p.embedding <=> CAST(:question AS vector)) AS closeness
+                FROM part p JOIN document d ON d.id = p.document_id ORDER BY p.id
+                """
+            ),
+            {"question": str(question)},
+        ).all()
+    return {
+        "question": example["question"],
+        "question_numbers": [round(value, 3) for value in question[:FILM_NUMBERS]],
+        "parts": [
+            {
+                "id": row.id,
+                "title": row.title,
+                "page": row.page,
+                "section": row.section,
+                "text": row.text.removeprefix(row.section or "").strip(),
+                "numbers": [round(value, 3) for value in json.loads(row.vector)[:FILM_NUMBERS]],
+                "closeness": round(row.closeness, 3),
+            }
+            for row in rows
+        ],
+    }
 
 
 def _run(searcher: Searcher, example: Example) -> dict[str, object]:

@@ -9,7 +9,7 @@ Everything runs on your own computer: the database, the search models and the la
 
 > For study only. This is not legal or financial advice, and it is not connected to the RBI.
 
-**[See how it works, step by step](https://policy-rag-assistant-topaz.vercel.app/)**
+**[Watch the 50-second film and step through an example](https://policy-rag-assistant-topaz.vercel.app/)**
 
 ![The demo: five pages in order on the left, and the answer on the right with an invented line crossed out](docs/images/demo.png)
 
@@ -133,7 +133,9 @@ make up    # in a second window
 
 ### Add documents
 
-The PDFs are not in this repository.
+The PDFs are not in this repository. RBI's [website policy](https://www.rbi.org.in) lets you reproduce its material
+accurately and without changes if you name RBI as the source. The app shows the text unchanged, with its
+publisher, title and page.
 
 1. Download the PDFs by hand from the RBI website and put them in `data/pdfs`.
 2. Add one line per file to `data/documents.csv`. Write the date as year-month-day:
@@ -164,7 +166,7 @@ paper.
 | `make test-unit` | Fast Python tests, no database |
 | `make test-web` | Website tests |
 | `make test-models` | Tests with the real search models |
-| `make demo-data` | Make the examples on the demo page again |
+| `make demo-data` | Make the examples and the film's numbers on the demo page again |
 | `make test-llm` | Ask the real language model 12 practice questions |
 | `make web-dev` | Website with live reload |
 

@@ -6,7 +6,8 @@ const STEPS = [
   {
     name: "Keyword search",
     list: "keyword",
-    about: "Finds pages that share words with the question. It is weak when the rule uses other words.",
+    about:
+      "Finds pages that share words with the question. It is weak when the rule uses other words.",
   },
   {
     name: "Meaning search",
@@ -21,7 +22,8 @@ const STEPS = [
   {
     name: "Re-rank",
     list: "reranked",
-    about: "A slower, more careful model reads the question together with each page and sorts again.",
+    about:
+      "A slower, more careful model reads the question together with each page and sorts again.",
   },
   {
     name: "Write",
@@ -207,7 +209,9 @@ function Lines({ example, step }: { example: Example; step: number }) {
   if (example.lines.length === 0)
     return (
       <div aria-live="polite">
-        <h3 className="font-semibold">{step === WRITE ? "What the model writes" : "After the check"}</h3>
+        <h3 className="font-semibold">
+          {step === WRITE ? "What the model writes" : "After the check"}
+        </h3>
         {step === WRITE ? (
           <p className="mt-3">
             Nothing. The best page scored {example.best_score}, and the limit is{" "}
@@ -223,7 +227,9 @@ function Lines({ example, step }: { example: Example; step: number }) {
 
   return (
     <div aria-live="polite">
-      <h3 className="font-semibold">{step === WRITE ? "What the model writes" : "After the check"}</h3>
+      <h3 className="font-semibold">
+        {step === WRITE ? "What the model writes" : "After the check"}
+      </h3>
       <ul className="mt-3 space-y-3 text-lg">
         {example.lines.map((line) =>
           step === CHECK && line.text ? (

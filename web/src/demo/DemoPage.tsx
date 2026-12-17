@@ -1,3 +1,4 @@
+import { Film } from "./Film";
 import { Walkthrough } from "./Walkthrough";
 
 const REPOSITORY = "https://github.com/damodharg6/policy-rag-assistant";
@@ -46,16 +47,18 @@ export function DemoPage() {
       </header>
 
       <main>
-        <div className="py-10 sm:py-14">
+        <div className="py-10">
           <h1 className="max-w-[20ch] text-4xl leading-tight font-bold text-balance sm:text-6xl">
             Answers about RBI rules that show their page
           </h1>
           <p className="mt-5 max-w-prose text-xl">
-            The assistant searches the real documents, lets a language model answer only from what it
-            found, and removes every sentence that has no real source. If nothing is left, it says “I
-            don’t know”.
+            The assistant searches the real documents, lets a language model answer only from what
+            it found, and removes every sentence that has no real source. If nothing is left, it
+            says “I don’t know”.
           </p>
         </div>
+
+        <Film />
 
         <Walkthrough />
 
@@ -72,7 +75,8 @@ export function DemoPage() {
             </p>
             <p>
               So the goal is not only an answer. It is an answer you can check in a few seconds. The
-              steps are built without a RAG framework, so each one can be read, tested and explained.
+              steps are built without a RAG framework, so each one can be read, tested and
+              explained.
             </p>
           </div>
         </section>
@@ -130,7 +134,8 @@ export function DemoPage() {
       </main>
 
       <footer className="border-t-2 border-ink py-6 text-muted">
-        For study only. Not legal or financial advice, and not connected to the Reserve Bank of India.
+        For study only. Not legal or financial advice, and not connected to the Reserve Bank of
+        India.
       </footer>
     </div>
   );
