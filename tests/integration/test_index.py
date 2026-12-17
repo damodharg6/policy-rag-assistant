@@ -6,7 +6,7 @@ from sqlalchemy import URL, Engine, text
 from policy_rag.db import build_engine
 from policy_rag.documents.index import IndexReport, index_documents
 from policy_rag.documents.page_check import build_page_check
-from tests.conftest import MakePdf, count_words
+from tests.conftest import FakeEmbedder, MakePdf, count_words
 from tests.integration.conftest import migrate
 
 pytestmark = pytest.mark.integration
@@ -22,7 +22,7 @@ def engine(empty_database_url: URL) -> Engine:
 def _index(engine: Engine, folder: Path, rows: str) -> IndexReport:
     catalog = folder / "documents.csv"
     catalog.write_text("file_name,title,issued_on,topic\n" + rows)
-    return index_documents(engine, catalog, folder, count_words)
+    return index_documents(engine, catalog, folder, FakeEmbedder(), count_words)
 
 
 def _texts(engine: Engine) -> list[tuple[int, str]]:

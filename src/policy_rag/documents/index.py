@@ -19,6 +19,8 @@ from policy_rag.documents.store import (
     stored_fingerprint,
 )
 from policy_rag.documents.tokens import count_tokens
+from policy_rag.search.models import Embedder, LocalEmbedder
+from policy_rag.search.searcher import passage
 
 
 @dataclass
@@ -35,6 +37,7 @@ def index_documents(
     engine: Engine,
     catalog_path: Path,
     pdf_folder: Path,
+    embedder: Embedder,
     count: CountTokens = count_tokens,
     settings: SplitSettings | None = None,
 ) -> IndexReport:
@@ -47,7 +50,7 @@ def index_documents(
         if not path.is_file():
             report.failed[record.file_name] = "file not found in the PDF folder"
             continue
-        current = fingerprint(path, record, settings)
+        current = fingerprint(path, record, settings, embedder.name)
         with engine.begin() as connection:
             if stored_fingerprint(connection, record.file_name) == current:
                 report.unchanged.append(record.file_name)
@@ -61,7 +64,10 @@ def index_documents(
             if not parts:
                 report.failed[record.file_name] = "nothing left after removing headers"
                 continue
-            replace_document(connection, record, current, pdf.page_count, parts)
+            vectors = embedder.embed_passages(
+                [passage(record.title, part.section, part.text) for part in parts]
+            )
+            replace_document(connection, record, current, pdf.page_count, parts, vectors)
             report.indexed.append(record.file_name)
             report.parts += len(parts)
             if pdf.pages_without_text:
@@ -79,7 +85,7 @@ def main() -> int:
 
     engine = build_engine(get_settings().database_url)
     try:
-        report = index_documents(engine, arguments.catalog, arguments.pdfs)
+        report = index_documents(engine, arguments.catalog, arguments.pdfs, LocalEmbedder())
     except (CatalogError, FileNotFoundError) as error:
         sys.stderr.write(f"{error}\n")
         return 1

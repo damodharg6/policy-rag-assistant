@@ -7,15 +7,18 @@ from sqlalchemy import Connection, text
 
 from policy_rag.documents.models import DocumentRecord, Part
 from policy_rag.documents.split import SplitSettings
+from policy_rag.search.models import Vector
 
 # Raise this when reading or splitting changes, so every document is indexed again.
-PIPELINE_VERSION = 1
+PIPELINE_VERSION = 2
 
 
-def fingerprint(path: Path, record: DocumentRecord, settings: SplitSettings) -> str:
-    """Changes when the file, its details or the way we split it changes."""
+def fingerprint(
+    path: Path, record: DocumentRecord, settings: SplitSettings, embedding_model: str
+) -> str:
+    """Changes when the file, its details, the splitting or the embedding model changes."""
     digest = hashlib.sha256(path.read_bytes())
-    digest.update(repr((record, settings, PIPELINE_VERSION)).encode())
+    digest.update(repr((record, settings, embedding_model, PIPELINE_VERSION)).encode())
     return digest.hexdigest()
 
 
@@ -32,6 +35,7 @@ def replace_document(
     document_fingerprint: str,
     page_count: int,
     parts: list[Part],
+    vectors: list[Vector],
 ) -> None:
     """Remove the old version and save the new one. Run this inside one transaction."""
     connection.execute(
@@ -57,8 +61,8 @@ def replace_document(
     connection.execute(
         text(
             """
-            INSERT INTO part (document_id, ordinal, page, section, text)
-            VALUES (:document_id, :ordinal, :page, :section, :text)
+            INSERT INTO part (document_id, ordinal, page, section, text, embedding)
+            VALUES (:document_id, :ordinal, :page, :section, :text, CAST(:embedding AS vector))
             """
         ),
         [
@@ -68,8 +72,9 @@ def replace_document(
                 "page": part.page,
                 "section": part.section,
                 "text": part.text,
+                "embedding": str(vector),
             }
-            for part in parts
+            for part, vector in zip(parts, vectors, strict=True)
         ],
     )
 

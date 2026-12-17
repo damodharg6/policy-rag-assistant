@@ -4,7 +4,7 @@ COMPOSE := $(shell docker compose version >/dev/null 2>&1 && echo "docker compos
 export UV_PROJECT_ENVIRONMENT ?= $(HOME)/.venvs/policy-rag-assistant
 API_PORT = $(shell sed -n 's/^API_PORT=//p' .env)
 
-.PHONY: help up down logs env install check test test-unit test-models index page-check
+.PHONY: help up down logs env install check test test-unit test-models index page-check eval-search
 help: ## Show the commands
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed -E 's/:.*## /\t/' | expand -t 14
 
@@ -23,6 +23,9 @@ env:
 
 index: ## Index the PDFs listed in data/documents.csv
 	uv run python -m policy_rag.documents.index
+
+eval-search: ## Compare the four search methods
+	uv run python -m policy_rag.evaluation.search_scores
 
 page-check: ## Pick 20 random parts to check by hand
 	uv run python -m policy_rag.documents.page_check
@@ -43,4 +46,4 @@ test: env ## All tests, with a real PostgreSQL
 	REQUIRE_DATABASE=1 uv run python -m pytest
 
 test-models: ## Tests with the real models (downloads them once)
-	uv run python -m pytest -m models
+	uv run python -m pytest -m models $(ARGS)
