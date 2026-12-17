@@ -15,7 +15,7 @@ export function Composer({ documents, busy, onAsk, onStop }: Props) {
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
 
-  const ready = question.trim().length >= 3 && !busy;
+  const ready = question.trim().length >= 3 && !busy && documents.length > 0;
   const datesWrong = from !== "" && to !== "" && from > to;
   const active = [fileName, topic, from, to].filter(Boolean).length;
   const topics = [...new Set(documents.map((item) => item.topic))].sort();
@@ -47,7 +47,7 @@ export function Composer({ documents, busy, onAsk, onStop }: Props) {
   }
 
   return (
-    <form onSubmit={submit} className="rounded-xl border border-line bg-paper p-3 shadow-lift">
+    <form onSubmit={submit} className="rounded-xl border border-muted bg-paper p-3 shadow-lift has-[textarea:focus-visible]:outline-3 has-[textarea:focus-visible]:outline-accent">
       <label htmlFor="question" className="sr-only">
         Your question
       </label>
@@ -63,11 +63,11 @@ export function Composer({ documents, busy, onAsk, onStop }: Props) {
           className="min-w-0 flex-1 resize-none px-2 py-1 text-lg outline-none placeholder:text-muted"
         />
         {busy ? (
-          <button type="button" onClick={onStop} className="button button-quiet">
+          <button key="stop" type="button" onClick={onStop} className="button button-quiet">
             Stop
           </button>
         ) : (
-          <button type="submit" disabled={!ready || datesWrong} className="button">
+          <button key="ask" type="submit" disabled={!ready || datesWrong} className="button">
             Ask
           </button>
         )}

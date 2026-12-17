@@ -15,9 +15,16 @@ export function App() {
   useEffect(() => {
     loadDocuments().then(setDocuments, () => setLoadFailed(true));
   }, []);
+  const last = turns.at(-1);
+  const follow = useRef(0); // the question we last scrolled to
   useEffect(() => {
-    if (turns.length > 0) end.current?.scrollIntoView({ block: "end" });
-  }, [turns.length]);
+    if (!last || !end.current) return;
+    // Follow the answer as it grows, but leave a reader who scrolled up to read something else.
+    const isNew = follow.current !== last.id;
+    const isNear = end.current.getBoundingClientRect().top < window.innerHeight + 160;
+    if (isNew || isNear) end.current.scrollIntoView({ block: "nearest" });
+    follow.current = last.id;
+  }, [last]);
 
   const shown = turns.find((turn) => turn.id === opened?.turn) ?? turns.at(-1);
 
@@ -32,8 +39,8 @@ export function App() {
         <h1 className="text-2xl font-bold">Policy RAG Assistant</h1>
         <p className="text-sm text-muted">
           For study only. Not legal or financial advice.{" "}
-          <a href="how-it-works.html" className="link ml-3">
-            How it works
+          <a href="how-it-works.html" target="_blank" rel="noopener" className="link ml-3">
+            How it works (new tab)
           </a>
         </p>
       </header>
@@ -48,7 +55,7 @@ export function App() {
                 onOpenSource={(number) => setOpened({ turn: turn.id, number })}
               />
             ))}
-            <div ref={end} />
+            <div ref={end} className="scroll-mb-52 lg:scroll-mb-0" />
           </div>
           <div className="sticky bottom-0 bg-desk py-4">
             <Composer documents={documents ?? []} busy={busy} onAsk={onAsk} onStop={stop} />

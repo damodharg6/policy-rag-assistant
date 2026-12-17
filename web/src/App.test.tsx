@@ -109,6 +109,35 @@ test("sends the filters and can stop an answer", async () => {
   await waitFor(() => expect(screen.getByText("You stopped this answer.")).toBeTruthy());
 });
 
+test("Stop does not send the next question", async () => {
+  server([{ type: "sources", sources: [source] }], true);
+  await askQuestion();
+  const stop = await screen.findByRole("button", { name: "Stop" });
+  await userEvent.type(screen.getByLabelText("Your question"), "Half a thought");
+  await userEvent.click(stop);
+  const askButton = await screen.findByRole("button", { name: "Ask" });
+  // A browser submits the form if this is the same button with a new type.
+  expect(askButton).not.toBe(stop);
+  expect(asked).toMatchObject({ question: "How long?" });
+});
+
+test("explains filters that leave nothing", async () => {
+  server([
+    { type: "sources", sources: [] },
+    { type: "finished", outcome: "weak_evidence", removed: 0 },
+  ]);
+  await askQuestion();
+  expect(await screen.findByText(/No document matches your filters/)).toBeTruthy();
+});
+
+test("cannot ask when there are no documents", async () => {
+  vi.stubGlobal("fetch", vi.fn(async () => Response.json([])));
+  render(<App />);
+  await screen.findByText(/There are no documents yet/);
+  await userEvent.type(screen.getByLabelText("Your question"), "How long?");
+  expect(screen.getByRole<HTMLButtonElement>("button", { name: "Ask" }).disabled).toBe(true);
+});
+
 test("text from a document is never treated as HTML", async () => {
   const attack = '<img src="x" onerror="alert(1)">';
   server([

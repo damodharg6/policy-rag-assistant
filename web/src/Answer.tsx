@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import type { Outcome } from "./api";
 import { Flag } from "./Flag";
 import type { Turn } from "./useChat";
@@ -40,7 +41,7 @@ export function Answer({ turn, onOpenSource }: Props) {
 }
 
 function Status({ turn }: { turn: Turn }) {
-  if (turn.status === "searching") return <p className="text-muted">Searching the documents…</p>;
+  if (turn.status === "searching") return <Searching />;
   if (turn.status === "writing")
     return <p className="text-muted">Reading {turn.sources.length} parts and checking sources…</p>;
   if (turn.status === "stopped") return <p className="text-muted">You stopped this answer.</p>;
@@ -48,7 +49,10 @@ function Status({ turn }: { turn: Turn }) {
   if (turn.outcome && turn.outcome !== "answered")
     return (
       <p>
-        <strong>I don’t know.</strong> {DONT_KNOW[turn.outcome]}
+        <strong>I don’t know.</strong>{" "}
+        {turn.sources.length === 0
+          ? "No document matches your filters. Clear a filter and ask again."
+          : DONT_KNOW[turn.outcome]}
       </p>
     );
   if (turn.removed > 0)
@@ -59,4 +63,20 @@ function Status({ turn }: { turn: Turn }) {
       </p>
     );
   return null;
+}
+
+const SLOW_SEARCH_MS = 8000;
+
+function Searching() {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setSlow(true), SLOW_SEARCH_MS);
+    return () => clearTimeout(timer);
+  }, []);
+  return (
+    <p className="text-muted">
+      Searching the documents…
+      {slow && " The first question downloads the search models (1.1 GB), so it can take minutes."}
+    </p>
+  );
 }
