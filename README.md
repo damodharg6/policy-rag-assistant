@@ -18,8 +18,8 @@ what was found, and code checks every source it gives.
 | 1. Setup | Database, API, health check, tests, CI | Done on my Mac; CI runs after the first push |
 | 2. Document pipeline | Read PDFs, split them, keep page numbers | Built and tested with made-up PDFs; real RBI files are next |
 | 3. Search | Keyword, meaning and hybrid search, then re-ranking | Built and tested; scores need the real questions |
-| 4. Answers | Cited answers, citation check, "I don't know" | In progress |
-| 5. Website | Chat with a source panel | Planned |
+| 4. Answers | Cited answers, citation check, "I don't know" | Built and tested with a fake model; not yet run with a real one |
+| 5. Website | Chat with a source panel | In progress |
 | 6. Evaluation | Real scores on 100 questions | Planned |
 
 ## Workflow
@@ -81,6 +81,18 @@ on the paper.
 You can filter by document, topic or date. `make eval-search` compares all four on the questions in
 `eval/questions.csv`.
 
+## How answers are checked
+
+The model writes one sentence per line and ends it with source numbers. Code checks each line before
+it is shown. A line with a missing or made-up source is removed. If nothing is left, or the evidence is
+weak, the answer is "I don't know".
+
+The language model runs on your own computer with [Ollama](https://ollama.com), outside Docker:
+
+```bash
+ollama pull qwen3.5:4b
+```
+
 ## Design decisions
 
 - [0001: One database for documents, keywords and meaning](docs/adr/0001-one-database.md)
@@ -88,12 +100,14 @@ You can filter by document, topic or date. `make eval-search` compares all four 
 - [0003: A part never crosses a page](docs/adr/0003-parts-stay-on-one-page.md)
 - [0004: Keep text when unsure](docs/adr/0004-keep-text-when-unsure.md)
 - [0005: Merge by position and search every vector](docs/adr/0005-hybrid-search.md)
+- [0006: Check every sentence before showing it](docs/adr/0006-check-before-showing.md)
+- [0007: A local language model, run outside Docker](docs/adr/0007-local-language-model.md)
 
 Measured results go in [docs/results.md](docs/results.md). Nothing is claimed here before it is measured.
 
 ## Known limits
 
-- The assistant cannot answer questions yet. Only the base is built.
+- The check proves that a source is real, not that it supports the sentence. Read the source too.
 - Scanned PDFs are refused, because reading pictures (OCR) is not built.
 - Tables are read as plain lines of text, so their columns are lost.
 - Tested on one machine so far: Apple M2, 16 GB RAM.

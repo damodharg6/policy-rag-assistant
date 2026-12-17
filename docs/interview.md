@@ -21,3 +21,10 @@ Write the answers in your own words.
 2. Why merge the two lists by position and not by adding their scores?
 3. Why is the re-ranker more accurate than the embedding model, and why not use it on every part?
 4. Why is there no vector index yet, and when would you add one?
+
+## Phase 4: answers
+
+1. Why check whole lines before showing them, and not stream every word?
+2. What is prompt injection, and which three things stop it here? What can still get through?
+3. The citation is real, but is the sentence true? Explain the difference and how we measure it.
+4. Why does the model sit behind an interface, and how did that help the tests?
