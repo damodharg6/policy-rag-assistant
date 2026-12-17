@@ -3,8 +3,8 @@ from alembic import command
 from fastapi.testclient import TestClient
 from sqlalchemy import URL, text
 
-from policy_rag.api.app import create_app
 from policy_rag.db import Database, DatabaseNotReadyError, build_engine
+from tests.conftest import app_with
 from tests.integration.conftest import alembic_config, migrate
 
 pytestmark = pytest.mark.integration
@@ -12,7 +12,7 @@ pytestmark = pytest.mark.integration
 
 def test_health_fails_before_the_migration_and_works_after(empty_database_url: URL) -> None:
     database = Database(build_engine(empty_database_url))
-    client = TestClient(create_app(database))
+    client = TestClient(app_with(database))
     with pytest.raises(DatabaseNotReadyError):
         database.check()
     assert client.get("/health").status_code == 503

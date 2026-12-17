@@ -3,12 +3,20 @@
 import math
 import re
 import zlib
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterator, Sequence
+from datetime import date
 from pathlib import Path
 
 import pytest
+from fastapi import FastAPI
 from reportlab.lib.pagesizes import A4
 from reportlab.pdfgen.canvas import Canvas
+
+from policy_rag.answers.service import AnswerService
+from policy_rag.api.answers import Document
+from policy_rag.api.app import create_app
+from policy_rag.db import DatabaseCheck, DatabaseStatus
+from policy_rag.search.searcher import Filters, Method, Result
 
 MakePdf = Callable[[str, list[list[str]]], Path]
 
@@ -61,3 +69,62 @@ class FakeReranker:
     def score(self, question: str, passages: Sequence[str]) -> list[float]:
         self.calls.append(len(passages))
         return [float(self.wanted in text) for text in passages]
+
+
+class FakeModel:
+    """Writes a fixed answer in pieces of three letters, and remembers what it was asked."""
+
+    def __init__(self, answer: str = "", error: Exception | None = None) -> None:
+        self._answer = answer
+        self._error = error
+        self.prompts: list[str] = []
+
+    def stream(self, rules: str, prompt: str) -> Iterator[str]:
+        self.prompts.append(prompt)
+        for start in range(0, len(self._answer), 3):
+            yield self._answer[start : start + 3]
+        if self._error:
+            raise self._error
+
+
+class FakeSearch:
+    def __init__(self, results: list[Result]) -> None:
+        self._results = results
+        self.filters: Filters | None = None
+
+    def search(
+        self, question: str, method: Method, limit: int, filters: Filters | None
+    ) -> list[Result]:
+        self.filters = filters
+        return self._results[:limit]
+
+
+class FakeDocuments:
+    def all(self) -> list[Document]:
+        return [
+            Document(
+                file_name="kyc.pdf",
+                title="KYC Direction",
+                issued_on=date(2016, 2, 25),
+                topic="KYC",
+                page_count=9,
+            )
+        ]
+
+
+class ReadyDatabase:
+    def check(self) -> DatabaseStatus:
+        return DatabaseStatus("18.0", "1.0.0")
+
+
+def found(text: str, score: float = 5.0, page: int = 4) -> Result:
+    return Result(1, "kyc.pdf", "KYC Direction", date(2016, 2, 25), page, "Records", text, score)
+
+
+def app_with(
+    database: DatabaseCheck | None = None,
+    model: FakeModel | None = None,
+    search: FakeSearch | None = None,
+) -> FastAPI:
+    answers = AnswerService(search or FakeSearch([]), model or FakeModel(), minimum_evidence=0.0)
+    return create_app(database or ReadyDatabase(), answers, FakeDocuments())
