@@ -1,0 +1,8 @@
+# Results
+
+Every number here comes from a command that can be run again.
+
+| Date | Phase | Command | Machine | Result |
+| --- | --- | --- | --- | --- |
+| 2026-12-17 | 1 | `make test` | Apple M2, 16 GB | 11 of 11 tests passed |
+| 2026-12-17 | 1 | `make up` | Apple M2, 16 GB | Healthy; pgvector 1.0.0 |
