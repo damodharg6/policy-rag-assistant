@@ -1,0 +1,62 @@
+import type { Outcome } from "./api";
+import { Flag } from "./Flag";
+import type { Turn } from "./useChat";
+
+const DONT_KNOW: Record<Exclude<Outcome, "answered">, string> = {
+  weak_evidence: "The documents have nothing close enough to this question.",
+  not_in_sources: "I read the closest pages, but they do not answer this question.",
+  not_supported: "I wrote an answer, but it had no real source, so I removed it.",
+};
+
+type Props = { turn: Turn; onOpenSource: (number: number) => void };
+
+export function Answer({ turn, onOpenSource }: Props) {
+  return (
+    <article className="border-t border-line py-7 first:border-t-0">
+      <h2 className="text-xl font-semibold text-balance">{turn.question}</h2>
+      <div className="mt-3 space-y-2.5 text-lg" aria-live="polite">
+        {turn.statements.map((statement, index) => (
+          <p key={index}>
+            {statement.text}{" "}
+            <span className="whitespace-nowrap">
+              {statement.sources.map((number) => (
+                <button
+                  key={number}
+                  type="button"
+                  className="flag-button"
+                  onClick={() => onOpenSource(number)}
+                  aria-label={`Show source ${number}, page ${turn.sources[number - 1]?.page}`}
+                >
+                  <Flag number={number} />
+                </button>
+              ))}
+            </span>
+          </p>
+        ))}
+        <Status turn={turn} />
+      </div>
+    </article>
+  );
+}
+
+function Status({ turn }: { turn: Turn }) {
+  if (turn.status === "searching") return <p className="text-muted">Searching the documents…</p>;
+  if (turn.status === "writing")
+    return <p className="text-muted">Reading {turn.sources.length} parts and checking sources…</p>;
+  if (turn.status === "stopped") return <p className="text-muted">You stopped this answer.</p>;
+  if (turn.status === "failed") return <p className="text-problem">{turn.error}</p>;
+  if (turn.outcome && turn.outcome !== "answered")
+    return (
+      <p>
+        <strong>I don’t know.</strong> {DONT_KNOW[turn.outcome]}
+      </p>
+    );
+  if (turn.removed > 0)
+    return (
+      <p className="text-base text-muted">
+        {turn.removed === 1 ? "1 line was" : `${turn.removed} lines were`} removed because the
+        source was missing or not real.
+      </p>
+    );
+  return null;
+}
