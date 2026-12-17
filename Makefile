@@ -1,21 +1,26 @@
 # Optional: keep models, caches and packages on an external disk. Write the path of a settings file in
 # local.mk (Git ignores it), for example:  STORAGE_ENV := /Volumes/MyDisk/rag-env.sh
 -include local.mk
-ifdef STORAGE_ENV
+ifneq ($(and $(STORAGE_ENV),$(if $(STORAGE_LOADED),,first)),)
+
+# First run: load the settings, then run make again with them. If the disk is missing, stop here.
 ifeq ($(wildcard $(STORAGE_ENV)),)
 $(error The external disk is not connected: $(STORAGE_ENV) is missing. Connect it and try again)
 endif
-# Bash loads this file before every command below.
-SHELL := /bin/bash
-export BASH_ENV := $(STORAGE_ENV)
-LOAD = . $(STORAGE_ENV) &&
+GOALS := $(or $(MAKECMDGOALS),help)
+.PHONY: $(GOALS)
+$(GOALS):
+	@. "$(STORAGE_ENV)" && $(MAKE) --no-print-directory STORAGE_LOADED=yes $@
+
 else
+
+ifndef STORAGE_ENV
 # Outside the project, because iCloud marks .venv as hidden on a Mac and Python then skips the app.
 export UV_PROJECT_ENVIRONMENT ?= $(HOME)/.venvs/policy-rag-assistant
 endif
 
 # Works with both the "docker compose" plugin and the separate "docker-compose" command.
-COMPOSE := $(shell $(LOAD) docker compose version >/dev/null 2>&1 && echo "docker compose" || echo "docker-compose")
+COMPOSE := $(shell docker compose version >/dev/null 2>&1 && echo "docker compose" || echo "docker-compose")
 API_PORT = $(shell sed -n 's/^API_PORT=//p' .env)
 
 .PHONY: help up down logs env install check test test-unit test-models test-llm llm index page-check eval-search web-dev test-web demo-data
@@ -81,3 +86,5 @@ test-llm: env ## Ask the real language model (Ollama must be running)
 
 test-models: ## Tests with the real models (downloads them once)
 	uv run python -m pytest -m models $(ARGS)
+
+endif

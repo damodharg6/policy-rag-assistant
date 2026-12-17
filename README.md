@@ -94,7 +94,8 @@ file in `local.mk`, which Git ignores:
 STORAGE_ENV := /Volumes/MyDisk/rag-env.sh
 ```
 
-The Makefile loads that file before every command. It should set `OLLAMA_MODELS`, `HF_HOME`,
+The Makefile loads that file before every command. It should set `OLLAMA_MODELS`,
+`OLLAMA_KV_CACHE_DIR`, `HF_HOME`,
 `FASTEMBED_CACHE_PATH`, `UV_CACHE_DIR`, `UV_PYTHON_INSTALL_DIR`, `UV_PROJECT_ENVIRONMENT` and
 `npm_config_cache`. If the disk is not connected, `make` stops with a message and does not use the main
 disk. I develop the project this way, with the code on the same external SSD.
