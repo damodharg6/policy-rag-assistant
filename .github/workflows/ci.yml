@@ -27,6 +27,7 @@ jobs:
       - run: make install
       - run: make check
       - run: make test
+      - run: make test-models
 
   start:
     name: One command starts everything
