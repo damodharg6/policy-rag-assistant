@@ -30,7 +30,12 @@ export function App() {
     <div className="mx-auto flex min-h-dvh max-w-7xl flex-col px-4 sm:px-6 lg:h-dvh">
       <header className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b-2 border-ink py-4">
         <h1 className="text-2xl font-bold">Policy RAG Assistant</h1>
-        <p className="text-sm text-muted">For study only. Not legal or financial advice.</p>
+        <p className="text-sm text-muted">
+          For study only. Not legal or financial advice.{" "}
+          <a href="how-it-works.html" className="link ml-3">
+            How it works
+          </a>
+        </p>
       </header>
       <div className="grid min-h-0 flex-1 gap-x-10 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <main className="flex min-h-0 flex-col">

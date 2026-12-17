@@ -4,7 +4,7 @@ COMPOSE := $(shell docker compose version >/dev/null 2>&1 && echo "docker compos
 export UV_PROJECT_ENVIRONMENT ?= $(HOME)/.venvs/policy-rag-assistant
 API_PORT = $(shell sed -n 's/^API_PORT=//p' .env)
 
-.PHONY: help up down logs env install check test test-unit test-models index page-check eval-search web-dev test-web
+.PHONY: help up down logs env install check test test-unit test-models index page-check eval-search web-dev test-web demo-data
 help: ## Show the commands
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed -E 's/:.*## /\t/' | expand -t 14
 
@@ -34,6 +34,9 @@ page-check: ## Pick 20 random parts to check by hand
 install: ## Install the packages for local work
 	uv sync --locked
 	cd web && npm ci --no-fund --no-audit
+
+demo-data: ## Make the examples on the demo page again
+	uv run python scripts/build_demo.py
 
 web-dev: ## Website with live reload on http://127.0.0.1:5183 (needs make up)
 	cd web && npm run dev -- --host 127.0.0.1
