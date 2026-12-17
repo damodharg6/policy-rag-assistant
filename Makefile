@@ -4,7 +4,7 @@ COMPOSE := $(shell docker compose version >/dev/null 2>&1 && echo "docker compos
 export UV_PROJECT_ENVIRONMENT ?= $(HOME)/.venvs/policy-rag-assistant
 API_PORT = $(shell sed -n 's/^API_PORT=//p' .env)
 
-.PHONY: help up down logs env install check test test-unit test-models index page-check eval-search web-dev test-web demo-data
+.PHONY: help up down logs env install check test test-unit test-models test-llm index page-check eval-search web-dev test-web demo-data
 help: ## Show the commands
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed -E 's/:.*## /\t/' | expand -t 14
 
@@ -56,6 +56,10 @@ test-unit: ## Fast tests, no database
 test: env ## All tests, with a real PostgreSQL
 	$(COMPOSE) up --detach --wait db
 	REQUIRE_DATABASE=1 uv run python -m pytest
+
+test-llm: env ## Ask the real language model (Ollama must be running)
+	$(COMPOSE) up --detach --wait db
+	REQUIRE_DATABASE=1 uv run python -m pytest -m llm --durations=0
 
 test-models: ## Tests with the real models (downloads them once)
 	uv run python -m pytest -m models $(ARGS)

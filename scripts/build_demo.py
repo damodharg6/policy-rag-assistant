@@ -132,7 +132,7 @@ def main() -> int:
         embedder = LocalEmbedder()
         with tempfile.TemporaryDirectory() as name:
             folder = Path(name)
-            _write_documents(folder)
+            write_documents(folder)
             report = index_documents(demo, folder / "documents.csv", folder, embedder)
         if report.failed:
             raise RuntimeError(f"Could not index: {report.failed}")
@@ -149,7 +149,7 @@ def main() -> int:
     return 0
 
 
-def _write_documents(folder: Path) -> None:
+def write_documents(folder: Path) -> None:
     styles = getSampleStyleSheet()
     rows = ["file_name,title,issued_on,topic"]
     for title, pages in DOCUMENTS.items():

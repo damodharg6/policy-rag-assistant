@@ -37,10 +37,11 @@ packages = ["src/policy_rag"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-ra --strict-markers -m 'not models'"
+addopts = "-ra --strict-markers -m 'not models and not llm'"
 markers = [
     "integration: needs a real PostgreSQL with pgvector",
-    "models: downloads and runs the real models",
+    "models: downloads and runs the real search models",
+    "llm: asks the real language model, so Ollama must be running",
 ]
 
 [tool.ruff]
