@@ -1,20 +1,32 @@
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Answer } from "./Answer";
-import { type Filters, loadDocuments, type PolicyDocument } from "./api";
+import type { Filters, PolicyDocument } from "./api";
+import { type Assistant, serverAssistant } from "./assistant";
 import { Composer } from "./Composer";
 import { SourcePanel } from "./SourcePanel";
 import { useChat } from "./useChat";
 
-export function App() {
+/** Extra help for a visitor who did not install the assistant. The local app does not need it. */
+export type Guide = {
+  link: { href: string; label: string };
+  notice: ReactNode;
+  status: ReactNode;
+  suggestions: string[];
+  slowSearch: string;
+};
+
+type Props = { assistant?: Assistant; guide?: Guide };
+
+export function App({ assistant = serverAssistant, guide }: Props) {
   const [documents, setDocuments] = useState<PolicyDocument[] | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [opened, setOpened] = useState<{ turn: number; number: number } | null>(null);
-  const { turns, busy, send, stop } = useChat();
+  const { turns, busy, send, stop } = useChat(assistant);
   const end = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    loadDocuments().then(setDocuments, () => setLoadFailed(true));
-  }, []);
+    assistant.loadDocuments().then(setDocuments, () => setLoadFailed(true));
+  }, [assistant]);
   const last = turns.at(-1);
   const follow = useRef(0); // the question we last scrolled to
   useEffect(() => {
@@ -39,19 +51,28 @@ export function App() {
         <h1 className="text-2xl font-bold">Policy RAG Assistant</h1>
         <p className="text-sm text-muted">
           For study only. Not legal or financial advice.{" "}
-          <a href="how-it-works.html" target="_blank" rel="noopener" className="link ml-3">
-            How it works (new tab)
-          </a>
+          {guide ? (
+            <a href={guide.link.href} className="link ml-3">
+              {guide.link.label}
+            </a>
+          ) : (
+            <a href="how-it-works.html" target="_blank" rel="noopener" className="link ml-3">
+              How it works (new tab)
+            </a>
+          )}
         </p>
       </header>
       <div className="grid min-h-0 flex-1 gap-x-10 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <main className="flex min-h-0 flex-col">
           <div className="min-h-0 flex-1 lg:overflow-y-auto lg:pr-2">
-            {turns.length === 0 && <Welcome documents={documents} loadFailed={loadFailed} />}
+            {turns.length === 0 && (
+              <Welcome documents={documents} loadFailed={loadFailed} guide={guide} onAsk={onAsk} />
+            )}
             {turns.map((turn) => (
               <Answer
                 key={turn.id}
                 turn={turn}
+                slowSearch={guide?.slowSearch}
                 onOpenSource={(number) => setOpened({ turn: turn.id, number })}
               />
             ))}
@@ -59,6 +80,11 @@ export function App() {
           </div>
           <div className="sticky bottom-0 bg-desk py-4">
             <Composer documents={documents ?? []} busy={busy} onAsk={onAsk} onStop={stop} />
+            {guide && (
+              <p className="mt-2 text-sm text-muted" aria-live="polite">
+                {guide.status}
+              </p>
+            )}
           </div>
         </main>
         <aside className="min-h-0 py-7 lg:overflow-y-auto lg:pr-2">
@@ -69,18 +95,46 @@ export function App() {
   );
 }
 
-type WelcomeProps = { documents: PolicyDocument[] | null; loadFailed: boolean };
+type WelcomeProps = {
+  documents: PolicyDocument[] | null;
+  loadFailed: boolean;
+  guide?: Guide;
+  onAsk: (question: string, filters: Filters) => void;
+};
 
-function Welcome({ documents, loadFailed }: WelcomeProps) {
+const NO_FILTERS: Filters = { file_names: [], topic: null, issued_from: null, issued_to: null };
+
+function Welcome({ documents, loadFailed, guide, onAsk }: WelcomeProps) {
   return (
     <section className="py-10">
       <h2 className="max-w-[18ch] text-4xl leading-tight font-bold text-balance sm:text-5xl">
-        Ask about an RBI rule, then check the page
+        {guide ? "Ask a banking question, then check the page" : "Ask about an RBI rule, then check the page"}
       </h2>
       <p className="mt-4 max-w-prose text-lg">
         Each sentence in an answer carries a numbered flag. Select the flag to read the exact text it
         came from. If the documents do not have the answer, you will see “I don’t know”.
       </p>
+      {guide && (
+        <>
+          <h3 className="mt-6 font-semibold">Start with one of these</h3>
+          <ul className="mt-3 flex flex-wrap gap-2">
+            {guide.suggestions.map((question) => (
+              <li key={question}>
+                <button
+                  type="button"
+                  className="suggestion"
+                  onClick={() => onAsk(question, NO_FILTERS)}
+                >
+                  {question}
+                </button>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-6 max-w-prose rounded-lg border-l-4 border-flag-1 bg-paper px-4 py-3">
+            {guide.notice}
+          </p>
+        </>
+      )}
       {loadFailed && (
         <p className="mt-6 text-problem">
           Could not load the documents. Check that the assistant is running, then reload this page.

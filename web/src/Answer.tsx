@@ -3,15 +3,18 @@ import type { Outcome } from "./api";
 import { Flag } from "./Flag";
 import type { Turn } from "./useChat";
 
+const MODELS_DOWNLOAD =
+  "The first question downloads the search models (1.1 GB), so it can take minutes.";
+
 const DONT_KNOW: Record<Exclude<Outcome, "answered">, string> = {
   weak_evidence: "The documents have nothing close enough to this question.",
   not_in_sources: "I read the closest pages, but they do not answer this question.",
   not_supported: "I wrote an answer, but it had no real source, so I removed it.",
 };
 
-type Props = { turn: Turn; onOpenSource: (number: number) => void };
+type Props = { turn: Turn; slowSearch?: string; onOpenSource: (number: number) => void };
 
-export function Answer({ turn, onOpenSource }: Props) {
+export function Answer({ turn, slowSearch = MODELS_DOWNLOAD, onOpenSource }: Props) {
   return (
     <article className="border-t border-line py-7 first:border-t-0">
       <h2 className="text-xl font-semibold text-balance">{turn.question}</h2>
@@ -34,14 +37,14 @@ export function Answer({ turn, onOpenSource }: Props) {
             </span>
           </p>
         ))}
-        <Status turn={turn} />
+        <Status turn={turn} slowSearch={slowSearch} />
       </div>
     </article>
   );
 }
 
-function Status({ turn }: { turn: Turn }) {
-  if (turn.status === "searching") return <Searching />;
+function Status({ turn, slowSearch }: { turn: Turn; slowSearch: string }) {
+  if (turn.status === "searching") return <Searching slowSearch={slowSearch} />;
   if (turn.status === "writing")
     return <p className="text-muted">Reading {turn.sources.length} parts and checking sources…</p>;
   if (turn.status === "stopped") return <p className="text-muted">You stopped this answer.</p>;
@@ -67,7 +70,7 @@ function Status({ turn }: { turn: Turn }) {
 
 const SLOW_SEARCH_MS = 8000;
 
-function Searching() {
+function Searching({ slowSearch }: { slowSearch: string }) {
   const [slow, setSlow] = useState(false);
   useEffect(() => {
     const timer = setTimeout(() => setSlow(true), SLOW_SEARCH_MS);
@@ -75,8 +78,7 @@ function Searching() {
   }, []);
   return (
     <p className="text-muted">
-      Searching the documents…
-      {slow && " The first question downloads the search models (1.1 GB), so it can take minutes."}
+      Searching the documents…{slow && ` ${slowSearch}`}
     </p>
   );
 }

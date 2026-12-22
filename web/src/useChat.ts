@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
-import { ask, type Filters, type Outcome, type Source } from "./api";
+import type { Filters, Outcome, Source } from "./api";
+import type { Assistant } from "./assistant";
 
 export type Turn = {
   id: number;
@@ -15,7 +16,7 @@ export type Turn = {
 const STOPPED_EARLY = "The answer stopped early. Please ask again.";
 const NO_CONNECTION = "Could not reach the assistant. Check that it is running, then ask again.";
 
-export function useChat() {
+export function useChat(assistant: Assistant) {
   const [turns, setTurns] = useState<Turn[]>([]);
   const request = useRef<AbortController | null>(null);
   const last = turns.at(-1);
@@ -44,7 +45,7 @@ export function useChat() {
 
     let ended = false;
     try {
-      for await (const message of ask(question, filters, controller.signal)) {
+      for await (const message of assistant.ask(question, filters, controller.signal)) {
         switch (message.type) {
           case "sources":
             change(() => ({ status: "writing", sources: message.sources }));
