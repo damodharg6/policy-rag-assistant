@@ -19,6 +19,14 @@ test("shows why a line with a made-up source is removed", async () => {
   expect(screen.getByText(/at least six years\./)).toBeTruthy();
 });
 
+test("a visitor can open the assistant and copy the right install commands", () => {
+  render(<DemoPage />);
+  for (const name of ["Try the assistant", "Open the assistant"])
+    expect(screen.getByRole("link", { name }).getAttribute("href")).toBe("try.html");
+  const commands = screen.getByText(/make install/).textContent;
+  expect(commands).toContain("git clone https://github.com/damodharg6/policy-rag-assistant.git");
+});
+
 test("shows the attack being stopped", async () => {
   render(<DemoPage />);
   await userEvent.click(screen.getByRole("button", { name: "A document gives orders" }));

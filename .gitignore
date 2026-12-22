@@ -28,3 +28,6 @@ data/page-check*.md
 
 # Paths of this computer
 local.mk
+
+# The search model of the public page: npm run get-model
+web/public/model/

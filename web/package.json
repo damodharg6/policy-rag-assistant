@@ -5,13 +5,17 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "build:demo": "npm run build && mv dist/how-it-works.html dist/index.html",
+    "build:demo": "npm run get-model && tsc --noEmit && vite build --mode demo && mv dist/how-it-works.html dist/index.html",
     "check": "tsc --noEmit && oxlint --deny-warnings src",
-    "test": "vitest run"
+    "test": "vitest run",
+    "get-model": "node scripts/get-model.ts",
+    "test:model": "npm run get-model && vitest run --mode model"
   },
   "dependencies": {
     "@fontsource-variable/anek-latin": "5.3.1",
     "@fontsource-variable/source-serif-4": "5.3.2",
+    "@huggingface/tokenizers": "0.3.0",
+    "onnxruntime-web": "1.31.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },

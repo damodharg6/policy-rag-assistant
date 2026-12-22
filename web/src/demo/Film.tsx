@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { CHAPTERS, chapterAt, LENGTH } from "./timeline";
 import { Scene } from "./Scene";
 
+const POSTER = 44; // seconds: a full picture to show before the film starts
+
 export function Film() {
   const [time, setTime] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -50,12 +52,12 @@ export function Film() {
 
   const chapter = CHAPTERS[chapterAt(time)]!;
   return (
-    <section aria-labelledby="film-title" className="mb-14">
+    <section id="film" aria-labelledby="film-title" className="mb-14 scroll-mt-6">
       <h2 id="film-title" className="text-3xl font-bold">
         Watch it work, in 50 seconds
       </h2>
       <div ref={frame} className="mt-5 overflow-hidden rounded-xl shadow-lift">
-        <Scene time={time} />
+        <Scene time={time === 0 && !playing ? POSTER : time} />
       </div>
       <p className="mt-3 min-h-14 text-lg font-medium sm:hidden" aria-hidden="true">
         {chapter.text}

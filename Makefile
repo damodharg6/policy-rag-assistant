@@ -23,7 +23,7 @@ endif
 COMPOSE := $(shell docker compose version >/dev/null 2>&1 && echo "docker compose" || echo "docker-compose")
 API_PORT = $(shell sed -n 's/^API_PORT=//p' .env)
 
-.PHONY: help up down logs env install check test test-unit test-models test-llm llm index sample sample-remove page-check eval-search eval web-dev test-web demo-data paper compare-sizes
+.PHONY: help up down logs env install check test test-unit test-models test-llm llm index sample sample-remove page-check eval-search eval web-dev test-web test-try demo-data paper compare-sizes
 help: ## Show the commands
 	@grep -hE '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed -E 's/:.*## /\t/' | expand -t 14
 
@@ -78,6 +78,9 @@ web-dev: ## Website with live reload on http://127.0.0.1:5183 (needs make up)
 
 test-web: ## Tests of the website
 	cd web && npm test
+
+test-try: ## Test the public page with its real search model
+	cd web && npm run test:model
 
 check: ## Formatting, lint and types
 	uv run python -m ruff format --check .

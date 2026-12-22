@@ -1,8 +1,9 @@
 import { Film } from "./Film";
+import { REPOSITORY, TRY } from "./links";
 import { Results } from "./Results";
+import { Start } from "./Start";
 import { Walkthrough } from "./Walkthrough";
 
-const REPOSITORY = "https://github.com/damodharg6/policy-rag-assistant";
 
 const CHOICES = [
   {
@@ -40,11 +41,22 @@ const CHOICES = [
 export function DemoPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 sm:px-6">
-      <header className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b-2 border-ink py-4">
+      <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b-2 border-ink py-4">
         <p className="text-xl font-bold">Policy RAG Assistant</p>
-        <a href={REPOSITORY} className="link">
-          Code on GitHub
-        </a>
+        <nav aria-label="Main" className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          <a href="#example" className="link">
+            How it works
+          </a>
+          <a href="#start" className="link">
+            Install
+          </a>
+          <a href={REPOSITORY} className="link">
+            GitHub
+          </a>
+          <a href={TRY} className="button hidden sm:inline-block">
+            Open the assistant
+          </a>
+        </nav>
       </header>
 
       <main>
@@ -57,6 +69,17 @@ export function DemoPage() {
             it found, and removes every sentence that has no real source. If nothing is left, it
             says “I don’t know”.
           </p>
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            <a href={TRY} className="button button-large inline-block">
+              Try the assistant
+            </a>
+            <a href="#film" className="button button-large button-quiet inline-block">
+              Watch it work, 50 seconds
+            </a>
+          </div>
+          <p className="mt-3 text-muted">
+            Free, no account. The public version answers from invented practice rules.
+          </p>
         </div>
 
         <Film />
@@ -64,6 +87,8 @@ export function DemoPage() {
         <Walkthrough />
 
         <Results />
+
+        <Start />
 
         <section className="grid gap-x-12 gap-y-4 py-14 lg:grid-cols-[1fr_2fr]">
           <h2 className="text-3xl font-bold text-balance">Why this project exists</h2>
@@ -127,11 +152,9 @@ export function DemoPage() {
               sentence. That is why the app shows the source text beside the answer.
             </p>
             <p>
-              The assistant runs on your own computer, so this page has no live version. The{" "}
-              <a href={`${REPOSITORY}#start-it`} className="link">
-                README explains how to start it
-              </a>
-              .
+              The public version is smaller than the full one. It has practice documents only, and it
+              shows the sentence it found instead of writing an answer. The scores above are from the
+              full version.
             </p>
           </div>
         </section>

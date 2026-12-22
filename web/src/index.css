@@ -74,6 +74,10 @@
     font-weight: 600;
     cursor: pointer;
   }
+  .button-large {
+    padding: 0.8rem 1.8rem;
+    font-size: 1.15rem;
+  }
   .button:hover {
     background: var(--color-ink);
   }
@@ -90,8 +94,22 @@
   .button-quiet:disabled {
     box-shadow: none;
   }
-  .button-quiet:hover:enabled {
+  .button-quiet:hover:not(:disabled) {
+    color: var(--color-accent);
     background: var(--color-desk);
+  }
+  .suggestion {
+    border: 1px solid var(--color-line);
+    border-radius: 0.5rem;
+    background: var(--color-paper);
+    padding: 0.5rem 0.9rem;
+    text-align: left;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .suggestion:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
   }
   .link {
     color: var(--color-accent);
