@@ -5,11 +5,12 @@
 Ask a question about Reserve Bank of India (RBI) rules in plain English. Get an answer with the exact
 document and page for every sentence, or an honest "I don't know".
 
-Everything runs on your own computer: the database, the search models and the language model.
+The full version runs on your own computer: the database, the search models and the language model.
 
 > For study only. This is not legal or financial advice, and it is not connected to the RBI.
 
-**[Watch the 50-second film and step through an example](https://policy-rag-assistant-topaz.vercel.app/)**
+**[Try it in your browser](https://policy-rag-assistant-topaz.vercel.app/try.html)** (practice documents, no account)
+or **[watch the 50-second film](https://policy-rag-assistant-topaz.vercel.app/)**.
 
 ![The demo: five pages in order on the left, and the answer on the right with an invented line crossed out](docs/images/demo.png)
 
@@ -167,6 +168,7 @@ paper.
 | `make test` | All Python tests, with a real PostgreSQL |
 | `make test-unit` | Fast Python tests, no database |
 | `make test-web` | Website tests |
+| `make test-try` | Public page with its real search model (24 MB download) |
 | `make test-models` | Tests with the real search models |
 | `make demo-data` | Make the examples and the film's numbers on the demo page again |
 | `make test-llm` | Ask the real language model 12 practice questions |
