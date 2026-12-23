@@ -1,6 +1,6 @@
-import type { Message } from "../api";
+import type { DocumentPage, Message } from "../api";
 import type { Assistant } from "../assistant";
-import { documents, matches, pages } from "./pages";
+import { documents, matches, type Page, pages } from "./pages";
 
 /** Gives each text a score for how well it answers the question. Higher is better. */
 export interface Scorer {
@@ -45,15 +45,7 @@ export function practiceAssistant(scorer: Scorer): Assistant {
         .slice(0, SOURCES);
       yield {
         type: "sources",
-        sources: best.map(({ page }, index) => ({
-          number: index + 1,
-          title: page.document.title,
-          publisher: page.document.publisher,
-          issued_on: page.document.issued_on,
-          page: page.number,
-          section: page.section,
-          text: `${page.section}\n${page.text}`,
-        })),
+        sources: best.map(({ page }, index) => ({ number: index + 1, ...readable(page) })),
       };
       const top = best[0]!;
       if (top.score < MINIMUM_EVIDENCE) {
@@ -79,7 +71,12 @@ export function practiceAssistant(scorer: Scorer): Assistant {
     }
   }
 
-  return { loadDocuments: async () => documents, ask };
+  return { loadDocuments: async () => documents, ask, pages: pages.map(readable) };
+}
+
+function readable({ document, number, section, text }: Page): DocumentPage {
+  const { title, publisher, issued_on } = document;
+  return { title, publisher, issued_on, page: number, section, text: `${section}\n${text}` };
 }
 
 /** A full stop ends a sentence only before a capital letter, so "Rs. 500" stays together. */

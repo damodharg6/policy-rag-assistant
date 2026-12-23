@@ -14,8 +14,8 @@ export type Filters = {
   issued_to: string | null;
 };
 
-export type Source = {
-  number: number;
+/** What can be read on one page: the whole page, or the part of it that the assistant read. */
+export type DocumentPage = {
   title: string;
   publisher: string;
   issued_on: string;
@@ -23,6 +23,8 @@ export type Source = {
   section: string | null;
   text: string;
 };
+
+export type Source = DocumentPage & { number: number };
 
 export type Outcome = "answered" | "weak_evidence" | "not_in_sources" | "not_supported";
 

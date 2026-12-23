@@ -1,8 +1,9 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, test, vi } from "vitest";
 import type { Message, Outcome } from "./api";
 import { App } from "./App";
+import { practiceAssistant } from "./try/practiceAssistant";
 
 const source = {
   number: 1,
@@ -38,9 +39,16 @@ function server(messages: Message[], keepOpen = false) {
   );
 }
 
-async function askQuestion() {
+/** The page in the middle. The strip shows small copies of the pages, which are not what a reader reads. */
+const sheet = () => within(screen.getByRole("main"));
+
+async function openApp() {
   render(<App />);
-  await screen.findByText("1 document to ask about");
+  await sheet().findByText("1 document to ask about");
+}
+
+async function askQuestion() {
+  await openApp();
   await userEvent.type(screen.getByLabelText("Your question"), "How long?{Enter}");
 }
 
@@ -57,13 +65,35 @@ test("shows a checked answer and opens the source text", async () => {
   await askQuestion();
   expect(await screen.findByText(/Records are kept for five years/)).toBeTruthy();
   expect(screen.getByText(/1 line was removed/)).toBeTruthy();
-  expect(screen.getByText("Page 4 of the PDF, issued 25 February 2016")).toBeTruthy();
-  expect(screen.getByText("Source: Reserve Bank of India")).toBeTruthy();
+  expect(sheet().getByText("Page 4 of the PDF, issued 25 February 2016")).toBeTruthy();
+  expect(sheet().getByText("Source: Reserve Bank of India")).toBeTruthy();
 
-  await userEvent.click(screen.getByRole("button", { name: "Show source 1, page 4" }));
-  const card = screen.getByText(source.text).closest("li");
-  expect(card?.dataset.opened).toBe("true");
-  expect(document.activeElement).toBe(card);
+  const flag = screen.getByRole("button", { name: "Show source 1, page 4" });
+  await userEvent.click(flag);
+  const passage = sheet().getByText(source.text);
+  expect(passage.dataset.marked).toBe("");
+  expect(document.activeElement).toBe(passage);
+  await userEvent.keyboard("{Escape}");
+  await waitFor(() => expect(document.activeElement).toBe(flag));
+});
+
+test("marks only the exact line when the answer quotes the page", async () => {
+  const text = "Records shall be preserved for five years. Staff shall be trained every year.";
+  const quote = "Records shall be preserved for five years.";
+  server([
+    { type: "sources", sources: [{ ...source, text }, { ...source, number: 2, page: 5 }] },
+    { type: "statement", text: quote, sources: [1] },
+    { type: "finished", outcome: "answered", removed: 0 },
+  ]);
+  await askQuestion();
+  await screen.findByRole("button", { name: "Show source 1, page 4" });
+  expect(sheet().getByText(quote).dataset.marked).toBe("");
+  expect(sheet().queryByText("The answer uses new words. Check it against this part.")).toBeNull();
+
+  // The other page that was found can be opened too, and says that the answer does not use it.
+  await userEvent.click(screen.getByRole("button", { name: /^Page found 2:.*page 5/ }));
+  expect(sheet().getByText("Not used in the answer.")).toBeTruthy();
+  expect(document.querySelector("main [data-marked]")).toBeNull();
 });
 
 test.each<[Outcome, RegExp]>([
@@ -78,6 +108,7 @@ test.each<[Outcome, RegExp]>([
   await askQuestion();
   expect(await screen.findByText("I don’t know.")).toBeTruthy();
   expect(screen.getByText(reason)).toBeTruthy();
+  expect(sheet().getByText(/does not have the answer/)).toBeTruthy();
 });
 
 test("explains an error from the server and an answer that is cut off", async () => {
@@ -92,8 +123,7 @@ test("explains an error from the server and an answer that is cut off", async ()
 
 test("sends the filters and can stop an answer", async () => {
   server([{ type: "sources", sources: [source] }], true);
-  render(<App />);
-  await screen.findByText("1 document to ask about");
+  await openApp();
   await userEvent.click(screen.getByText("Filters"));
   await userEvent.selectOptions(screen.getByLabelText("Topic"), "KYC");
   await userEvent.type(screen.getByLabelText("Your question"), "How long?{Enter}");
@@ -134,7 +164,7 @@ test("explains filters that leave nothing", async () => {
 test("cannot ask when there are no documents", async () => {
   vi.stubGlobal("fetch", vi.fn(async () => Response.json([])));
   render(<App />);
-  await screen.findByText(/There are no documents yet/);
+  await sheet().findByText(/There are no documents yet/);
   await userEvent.type(screen.getByLabelText("Your question"), "How long?");
   expect(screen.getByRole<HTMLButtonElement>("button", { name: "Ask" }).disabled).toBe(true);
 });
@@ -146,6 +176,21 @@ test("text from a document is never treated as HTML", async () => {
     { type: "finished", outcome: "not_in_sources", removed: 0 },
   ]);
   await askQuestion();
-  expect(await screen.findByText(attack)).toBeTruthy();
+  expect(await sheet().findByText(attack)).toBeTruthy();
   expect(document.querySelector("img")).toBeNull();
+});
+
+test("the practice version can open every page of its documents", async () => {
+  const assistant = practiceAssistant({ score: async (_, texts) => texts.map(() => 0) });
+  render(<App assistant={assistant} />);
+  await sheet().findByText("6 documents to ask about");
+  const strip = within(screen.getByRole("navigation", { name: "Pages" }));
+  expect(strip.getAllByRole("button")).toHaveLength(1 + 20); // the start page and all pages
+  await userEvent.click(strip.getByRole("button", { name: "Practice Rules on Cards, page 2" }));
+  expect(sheet().getByRole("heading", { name: "4. Lost Cards" })).toBeTruthy();
+  expect(sheet().getByText("Source: Invented practice text, not a real rule")).toBeTruthy();
+  expect(sheet().queryByText(/the part of the page/)).toBeNull(); // it is the whole page
+
+  await userEvent.selectOptions(screen.getByLabelText("Page"), "start");
+  expect(sheet().getByText("6 documents to ask about")).toBeTruthy();
 });

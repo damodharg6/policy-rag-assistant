@@ -47,11 +47,11 @@ export function Composer({ documents, busy, onAsk, onStop }: Props) {
   }
 
   return (
-    <form onSubmit={submit} className="rounded-xl border border-muted bg-paper p-3 shadow-lift has-[textarea:focus-visible]:outline-3 has-[textarea:focus-visible]:outline-accent">
+    <form onSubmit={submit}>
       <label htmlFor="question" className="sr-only">
         Your question
       </label>
-      <div className="flex items-end gap-2">
+      <div className="ask-field">
         <textarea
           id="question"
           rows={2}
@@ -59,25 +59,24 @@ export function Composer({ documents, busy, onAsk, onStop }: Props) {
           value={question}
           onChange={(event) => setQuestion(event.target.value)}
           onKeyDown={onKeyDown}
-          placeholder="Ask about a rule, for example a time limit or a fee"
-          className="min-w-0 flex-1 resize-none px-2 py-1 text-lg outline-none placeholder:text-muted"
+          placeholder="For example a time limit"
         />
         {busy ? (
-          <button key="stop" type="button" onClick={onStop} className="button button-quiet">
+          <button key="stop" type="button" onClick={onStop} className="key">
             Stop
           </button>
         ) : (
-          <button key="ask" type="submit" disabled={!ready || datesWrong} className="button">
+          <button key="ask" type="submit" disabled={!ready || datesWrong} className="key">
             Ask
           </button>
         )}
       </div>
-      <details className="mt-1 px-2">
-        <summary className="w-fit cursor-pointer py-1 text-sm font-medium text-accent">
+      <details className="mt-1.5">
+        <summary className="w-fit cursor-pointer py-1 text-sm font-medium">
           {active ? `Filters (${active} on)` : "Filters"}
         </summary>
-        <div className="grid gap-3 py-2 sm:grid-cols-2">
-          <label className="field">
+        <div className="grid grid-cols-2 gap-3 py-2">
+          <label className="filter">
             Document
             <select value={fileName} onChange={(event) => setFileName(event.target.value)}>
               <option value="">All documents</option>
@@ -88,7 +87,7 @@ export function Composer({ documents, busy, onAsk, onStop }: Props) {
               ))}
             </select>
           </label>
-          <label className="field">
+          <label className="filter">
             Topic
             <select value={topic} onChange={(event) => setTopic(event.target.value)}>
               <option value="">All topics</option>
@@ -97,22 +96,22 @@ export function Composer({ documents, busy, onAsk, onStop }: Props) {
               ))}
             </select>
           </label>
-          <label className="field">
+          <label className="filter">
             Issued from
             <input type="date" value={from} onChange={(event) => setFrom(event.target.value)} />
           </label>
-          <label className="field">
+          <label className="filter">
             Issued up to
             <input type="date" value={to} onChange={(event) => setTo(event.target.value)} />
           </label>
         </div>
         {datesWrong && (
-          <p role="alert" className="pb-2 text-sm text-problem">
+          <p role="alert" className="pb-2 text-sm font-semibold text-[#ffc2bb]">
             The first date must not be after the last date.
           </p>
         )}
         {active > 0 && (
-          <button type="button" onClick={clear} className="pb-2 text-sm text-accent underline">
+          <button type="button" onClick={clear} className="pane-link pb-2 text-sm">
             Clear filters
           </button>
         )}

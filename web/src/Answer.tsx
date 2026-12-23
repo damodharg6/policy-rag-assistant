@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { Outcome } from "./api";
-import { Flag } from "./Flag";
+import { FlagButton } from "./Flag";
 import type { Turn } from "./useChat";
 
 const MODELS_DOWNLOAD =
@@ -12,29 +12,35 @@ const DONT_KNOW: Record<Exclude<Outcome, "answered">, string> = {
   not_supported: "I wrote an answer, but it had no real source, so I removed it.",
 };
 
-type Props = { turn: Turn; slowSearch?: string; onOpenSource: (number: number) => void };
+type Opened = { statement: number; number: number };
+type Props = {
+  turn: Turn;
+  slowSearch?: string;
+  opened: Opened | null;
+  onOpen: (opened: Opened) => void;
+};
 
-export function Answer({ turn, slowSearch = MODELS_DOWNLOAD, onOpenSource }: Props) {
+export function Answer({ turn, slowSearch = MODELS_DOWNLOAD, opened, onOpen }: Props) {
   return (
-    <article className="border-t border-line py-7 first:border-t-0">
-      <h2 className="text-xl font-semibold text-balance">{turn.question}</h2>
-      <div className="mt-3 space-y-2.5 text-lg" aria-live="polite">
+    <article className="slip">
+      <h2 className="slip-question">{turn.question}</h2>
+      <div aria-live="polite">
         {turn.statements.map((statement, index) => (
           <p key={index}>
             {statement.text}{" "}
-            <span className="whitespace-nowrap">
-              {statement.sources.map((number) => (
-                <button
+            {statement.sources.map((number) => {
+              const page = turn.sources[number - 1]?.page ?? 0;
+              return (
+                <FlagButton
                   key={number}
-                  type="button"
-                  className="flag-button"
-                  onClick={() => onOpenSource(number)}
-                  aria-label={`Show source ${number}, page ${turn.sources[number - 1]?.page}`}
-                >
-                  <Flag number={number} />
-                </button>
-              ))}
-            </span>
+                  number={number}
+                  page={page}
+                  label={`Show source ${number}, page ${page}`}
+                  current={opened?.statement === index && opened.number === number}
+                  onOpen={() => onOpen({ statement: index, number })}
+                />
+              );
+            })}
           </p>
         ))}
         <Status turn={turn} slowSearch={slowSearch} />
@@ -46,8 +52,10 @@ export function Answer({ turn, slowSearch = MODELS_DOWNLOAD, onOpenSource }: Pro
 function Status({ turn, slowSearch }: { turn: Turn; slowSearch: string }) {
   if (turn.status === "searching") return <Searching slowSearch={slowSearch} />;
   if (turn.status === "writing")
-    return <p className="text-muted">Reading {turn.sources.length} parts and checking sources…</p>;
-  if (turn.status === "stopped") return <p className="text-muted">You stopped this answer.</p>;
+    return (
+      <p className="slip-status">Reading {turn.sources.length} parts and checking sources…</p>
+    );
+  if (turn.status === "stopped") return <p className="slip-status">You stopped this answer.</p>;
   if (turn.status === "failed") return <p className="text-problem">{turn.error}</p>;
   if (turn.outcome && turn.outcome !== "answered")
     return (
@@ -60,7 +68,7 @@ function Status({ turn, slowSearch }: { turn: Turn; slowSearch: string }) {
     );
   if (turn.removed > 0)
     return (
-      <p className="text-base text-muted">
+      <p className="slip-status">
         {turn.removed === 1 ? "1 line was" : `${turn.removed} lines were`} removed because the
         source was missing or not real.
       </p>
@@ -77,7 +85,7 @@ function Searching({ slowSearch }: { slowSearch: string }) {
     return () => clearTimeout(timer);
   }, []);
   return (
-    <p className="text-muted">
+    <p className="slip-status">
       Searching the documents…{slow && ` ${slowSearch}`}
     </p>
   );

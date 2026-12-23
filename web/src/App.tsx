@@ -1,10 +1,14 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Answer } from "./Answer";
-import type { Filters, PolicyDocument } from "./api";
+import type { DocumentPage, Filters, PolicyDocument } from "./api";
 import { type Assistant, serverAssistant } from "./assistant";
 import { Composer } from "./Composer";
-import { SourcePanel } from "./SourcePanel";
-import { useChat } from "./useChat";
+import { PageSelect } from "./PageSelect";
+import { Answers, type Panel, Reader } from "./reader/Reader";
+import { SourceSheet } from "./SourceSheet";
+import { Strip } from "./Strip";
+import { type Turn, useChat } from "./useChat";
+import { Welcome } from "./Welcome";
 
 /** Extra help for a visitor who did not install the assistant. The local app does not need it. */
 export type Guide = {
@@ -15,151 +19,190 @@ export type Guide = {
   slowSearch: string;
 };
 
+/** What lies open in the middle: a page that an answer points to, any page, or the start page. */
+export type Place =
+  | { turn: number; number: number; statement: number | null }
+  | { page: DocumentPage }
+  | "start";
+
 type Props = { assistant?: Assistant; guide?: Guide };
+
+const NO_FILTERS: Filters = { file_names: [], topic: null, issued_from: null, issued_to: null };
 
 export function App({ assistant = serverAssistant, guide }: Props) {
   const [documents, setDocuments] = useState<PolicyDocument[] | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
-  const [opened, setOpened] = useState<{ turn: number; number: number } | null>(null);
+  const [chosen, setChosen] = useState<Place | null>(null); // null follows the newest answer
+  const [panel, setPanel] = useState<Panel>("closed");
   const { turns, busy, send, stop } = useChat(assistant);
-  const end = useRef<HTMLDivElement>(null);
+  const marked = useRef<HTMLElement>(null);
+  const flag = useRef<HTMLElement | null>(null); // what opened the page, to go back to it
 
   useEffect(() => {
     assistant.loadDocuments().then(setDocuments, () => setLoadFailed(true));
   }, [assistant]);
-  const last = turns.at(-1);
-  const follow = useRef(0); // the question we last scrolled to
+
+  const place = chosen ?? newest(turns);
+  const isFound = typeof place === "object" && "turn" in place;
+  const turn = isFound ? turns.find((item) => item.id === place.turn)! : newestWithPages(turns);
+  const source = isFound ? turn!.sources[place.number - 1]! : null;
+  const statement = isFound && place.statement !== null ? turn!.statements[place.statement] : undefined;
+  const page = source ?? (typeof place === "object" && "page" in place ? place.page : null);
+
+  // Put the marked line in view. A reader who opened it also gets the focus there.
   useEffect(() => {
-    if (!last || !end.current) return;
-    // Follow the answer as it grows, but leave a reader who scrolled up to read something else.
-    const isNew = follow.current !== last.id;
-    const isNear = end.current.getBoundingClientRect().top < window.innerHeight + 160;
-    if (isNew || isNear) end.current.scrollIntoView({ block: "nearest" });
-    follow.current = last.id;
-  }, [last]);
+    marked.current?.scrollIntoView({ block: chosen ? "center" : "nearest" });
+    if (chosen) marked.current?.focus({ preventScroll: true });
+  }, [chosen, statement]);
 
-  const shown = turns.find((turn) => turn.id === opened?.turn) ?? turns.at(-1);
-
-  function onAsk(question: string, filters: Filters) {
-    setOpened(null);
+  function ask(question: string, filters: Filters) {
+    setChosen(null);
+    setPanel("answer");
     void send(question, filters);
   }
 
+  function open(next: Place) {
+    flag.current = document.activeElement as HTMLElement;
+    setChosen(next);
+    setPanel("closed");
+    if (next === "start" || "page" in next) window.scrollTo({ top: 0 });
+  }
+
+  function backToFlag() {
+    if (turns.length > 0) setPanel("answer");
+    requestAnimationFrame(() => flag.current?.focus());
+  }
+
+  const welcome = (
+    <Welcome
+      documents={documents}
+      loadFailed={loadFailed}
+      guide={guide}
+      onAsk={(question) => ask(question, NO_FILTERS)}
+    />
+  );
+
   return (
-    <div className="mx-auto flex min-h-dvh max-w-7xl flex-col px-4 sm:px-6 lg:h-dvh">
-      <header className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b-2 border-ink py-4">
-        <h1 className="text-2xl font-bold">Policy RAG Assistant</h1>
-        <p className="text-sm text-muted">
-          For study only. Not legal or financial advice.{" "}
+    <Reader
+      title={<h1 className="bar-title">Policy RAG Assistant</h1>}
+      place={page ? `${page.title}, page ${page.page}` : undefined}
+      links={
+        <>
+          <span className="bar-notice">For study only. Not legal or financial advice.</span>
           {guide ? (
-            <a href={guide.link.href} className="link ml-3">
+            <a href={guide.link.href} className="bar-keep">
               {guide.link.label}
             </a>
           ) : (
-            <a href="how-it-works.html" target="_blank" rel="noopener" className="link ml-3">
+            <a href="how-it-works.html" target="_blank" rel="noopener" className="bar-keep">
               How it works (new tab)
             </a>
           )}
-        </p>
-      </header>
-      <div className="grid min-h-0 flex-1 gap-x-10 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <main className="flex min-h-0 flex-col">
-          <div className="min-h-0 flex-1 lg:overflow-y-auto lg:pr-2">
-            {turns.length === 0 && (
-              <Welcome documents={documents} loadFailed={loadFailed} guide={guide} onAsk={onAsk} />
-            )}
-            {turns.map((turn) => (
-              <Answer
-                key={turn.id}
-                turn={turn}
-                slowSearch={guide?.slowSearch}
-                onOpenSource={(number) => setOpened({ turn: turn.id, number })}
-              />
-            ))}
-            <div ref={end} className="scroll-mb-52 lg:scroll-mb-0" />
-          </div>
-          <div className="sticky bottom-0 bg-desk py-4">
-            <Composer documents={documents ?? []} busy={busy} onAsk={onAsk} onStop={stop} />
+        </>
+      }
+      selector={<PageSelect turn={turn} pages={assistant.pages} shown={page} onOpen={open} />}
+      strip={
+        <Strip
+          start={welcome}
+          documents={documents ?? []}
+          pages={assistant.pages}
+          turn={turn}
+          shown={page}
+          onOpen={open}
+        />
+      }
+      paneLabel="Questions and answers"
+      pane={
+        <>
+          <div className="pane-ask">
+            <h2 className="pane-title">{guide ? "Ask a banking question" : "Ask about an RBI rule"}</h2>
+            <Composer documents={documents ?? []} busy={busy} onAsk={ask} onStop={stop} />
             {guide && (
-              <p className="mt-2 text-sm text-muted" aria-live="polite">
+              <p className="pane-text mt-2" aria-live="polite">
                 {guide.status}
               </p>
             )}
           </div>
-        </main>
-        <aside className="min-h-0 py-7 lg:overflow-y-auto lg:pr-2">
-          {shown && shown.sources.length > 0 && <SourcePanel turn={shown} opened={opened} />}
-        </aside>
-      </div>
-    </div>
+          <Answers
+            panel={panel}
+            onPanel={setPanel}
+            answer={
+              turns.length > 0 && (
+                <div className="slips">
+                  {turns.toReversed().map((item) => (
+                    <Answer
+                      key={item.id}
+                      turn={item}
+                      slowSearch={guide?.slowSearch}
+                      opened={
+                        isFound && place.turn === item.id && place.statement !== null
+                          ? { statement: place.statement, number: place.number }
+                          : null
+                      }
+                      onOpen={(next) => open({ turn: item.id, ...next })}
+                    />
+                  ))}
+                </div>
+              )
+            }
+            questions={
+              guide && turns.length > 0 && (
+                <>
+                  <h3 className="ready-title">Questions to try</h3>
+                  <ul className="ready">
+                    {guide.suggestions.map((question) => (
+                      <li key={question}>
+                        <button type="button" onClick={() => ask(question, NO_FILTERS)}>
+                          {question}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )
+            }
+          />
+        </>
+      }
+      onLeavePage={backToFlag}
+    >
+      {page ? (
+        <SourceSheet
+          key={`${turn?.id}-${page.title}-${page.page}`}
+          page={page}
+          statement={statement?.text}
+          note={source ? remark(turn!, source.text, statement?.text) : undefined}
+          isPart={assistant.pages === undefined}
+          marked={marked}
+        />
+      ) : (
+        welcome
+      )}
+    </Reader>
   );
 }
 
-type WelcomeProps = {
-  documents: PolicyDocument[] | null;
-  loadFailed: boolean;
-  guide?: Guide;
-  onAsk: (question: string, filters: Filters) => void;
-};
+/** The newest question that found pages. While the next one is still searching, its page stays open. */
+function newestWithPages(turns: Turn[]): Turn | null {
+  const last = turns.at(-1);
+  return (last?.status === "searching" ? turns.at(-2) : last) ?? null;
+}
 
-const NO_FILTERS: Filters = { file_names: [], topic: null, issued_from: null, issued_to: null };
+function newest(turns: Turn[]): Place {
+  const turn = newestWithPages(turns);
+  if (!turn || turn.sources.length === 0) return "start";
+  const first = turn.statements[0];
+  return { turn: turn.id, number: first?.sources[0] ?? 1, statement: first ? 0 : null };
+}
 
-function Welcome({ documents, loadFailed, guide, onAsk }: WelcomeProps) {
-  return (
-    <section className="py-10">
-      <h2 className="max-w-[18ch] text-4xl leading-tight font-bold text-balance sm:text-5xl">
-        {guide ? "Ask a banking question, then check the page" : "Ask about an RBI rule, then check the page"}
-      </h2>
-      <p className="mt-4 max-w-prose text-lg">
-        Each sentence in an answer carries a numbered flag. Select the flag to read the exact text it
-        came from. If the documents do not have the answer, you will see “I don’t know”.
-      </p>
-      {guide && (
-        <>
-          <h3 className="mt-6 font-semibold">Start with one of these</h3>
-          <ul className="mt-3 flex flex-wrap gap-2">
-            {guide.suggestions.map((question) => (
-              <li key={question}>
-                <button
-                  type="button"
-                  className="suggestion"
-                  onClick={() => onAsk(question, NO_FILTERS)}
-                >
-                  {question}
-                </button>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-6 max-w-prose rounded-lg border-l-4 border-flag-1 bg-paper px-4 py-3">
-            {guide.notice}
-          </p>
-        </>
-      )}
-      {loadFailed && (
-        <p className="mt-6 text-problem">
-          Could not load the documents. Check that the assistant is running, then reload this page.
-        </p>
-      )}
-      {documents?.length === 0 && (
-        <p className="mt-6">
-          There are no documents yet. Put PDFs in <code>data/pdfs</code>, list them in{" "}
-          <code>data/documents.csv</code>, run <code>make index</code>, then reload this page.
-        </p>
-      )}
-      {documents && documents.length > 0 && (
-        <>
-          <h3 className="mt-8 font-semibold">
-            {documents.length === 1 ? "1 document" : `${documents.length} documents`} to ask about
-          </h3>
-          <ul className="mt-2 columns-1 gap-8 text-muted sm:columns-2">
-            {documents.map((item) => (
-              <li key={item.file_name} className="break-inside-avoid py-1">
-                {item.title}
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-    </section>
-  );
+/** The remark in pen beside the text. */
+function remark(turn: Turn, text: string, statement?: string): string | undefined {
+  if (statement)
+    return text.includes(statement)
+      ? undefined
+      : "The answer uses new words. Check it against this part.";
+  if (turn.status !== "done") return undefined;
+  return turn.outcome === "answered"
+    ? "Not used in the answer."
+    : "One of the closest pages. It does not have the answer.";
 }

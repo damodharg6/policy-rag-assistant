@@ -21,9 +21,7 @@ export function TryPage() {
             This public version runs in your browser and uses <strong>invented practice rules</strong>
             , not real RBI rules. It shows the exact sentence it found. The full version on your own
             computer also reads real documents and writes answers with a language model.{" "}
-            <a href="./#start" className="link">
-              Run the full version
-            </a>
+            <a href="./#start">Run the full version</a>
           </>
         ),
       }}
@@ -34,7 +32,7 @@ export function TryPage() {
 function ModelStatus({ model }: { model: ModelState }) {
   if (model.status === "failed")
     return (
-      <span className="text-problem">
+      <span className="font-semibold text-[#ffc2bb]">
         The search model could not load. Check your connection, then reload this page.
       </span>
     );
