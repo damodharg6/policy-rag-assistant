@@ -10,9 +10,9 @@ The full version runs on your own computer: the database, the search models and 
 > For study only. This is not legal or financial advice, and it is not connected to the RBI.
 
 **[Try it in your browser](https://policy-rag-assistant-topaz.vercel.app/try.html)** (practice documents, no account)
-or **[watch the 50-second film](https://policy-rag-assistant-topaz.vercel.app/)**.
+or **[read how it works and watch the 50-second film](https://policy-rag-assistant-topaz.vercel.app/)**.
 
-![The demo: five pages in order on the left, and the answer on the right with an invented line crossed out](docs/images/demo.png)
+![The assistant: the question and its answer on the right, and the source page in the middle with the exact line marked in pink](docs/images/assistant.png)
 
 ## Why I built it
 
@@ -26,7 +26,7 @@ answer only from what was found, and then checks every source in code before any
 - **Combines keyword and meaning search**, then re-ranks the results and keeps the best five.
 - **Checks every sentence.** Each one must end with its own real source, or it is removed before you see it.
 - **Says "I don't know"** when the evidence is weak or the documents do not answer the question.
-- **Shows the source text** next to the answer, so you can check it in one click.
+- **Shows the source text** next to the answer with the used part marked, so you can check it in one click.
 - **Filters** by document, topic and date.
 - **Treats documents as data.** Tests include a PDF that tries to give the model new orders.
 
@@ -59,6 +59,26 @@ flowchart LR
 | Models | `BAAI/bge-small-en-v1.5` (vectors), `BAAI/bge-reranker-base` (re-ranking), `qwen3.5:4b` in Ollama (answers) |
 | Website | React, TypeScript, Vite, Tailwind CSS |
 | Quality | pytest, Vitest, mypy (strict), Ruff, Docker Compose, GitHub Actions |
+
+## The website
+
+The website looks and works like a document reader, because the point of the project is to check an answer
+on its page. Small pictures of the pages are on the left, the page is in the middle, and questions and answers
+are on the right. Every sentence of an answer has a flag with its page number. Select the flag and the page
+opens with the line marked.
+
+- **The assistant** opens the source page. If the answer repeats a line of the page word for word, only that
+  line is marked. If the language model used new words, the whole part is marked, so that you compare it
+  yourself.
+- **The overview** is a document of nine pages about this project, and it answers questions about itself. A
+  small keyword search in the browser picks sentences from the pages. It writes nothing new, and it says so when
+  the document has no answer.
+
+![The overview: page 1 of the document with the line that answers a question marked in pink](docs/images/demo.png)
+
+I test the overview's search with 52 questions. It marks the right line, or correctly finds none, for 36 of the 38 that
+I used to improve it, and for 10 of the 14 that I kept aside. The questions are in
+[selfQuestions.json](web/src/demo/selfQuestions.json).
 
 ## Start it
 
