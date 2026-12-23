@@ -62,7 +62,7 @@ export function readLines(sheets: ParentNode): Line[] {
   });
 }
 
-/** The lines that answer the question, in the order of the pages, and the best one of them. */
+/** The best line for the question, and all lines that answer it: the best page first, then page order. */
 export function findLines(question: string, lines: Line[]): { best: Line; found: Line[] } | null {
   const asked = meanings(words(question));
   if (asked.length === 0) return null;
@@ -102,7 +102,12 @@ export function findLines(question: string, lines: Line[]): { best: Line; found:
     .slice(0, MOST_LINES)
     .filter(({ score }) => score >= best.score * CLOSE_TO_BEST)
     .map(({ line }) => line);
-  return { best: best.line, found: lines.filter((line) => chosen.includes(line)) };
+  const inOrder = lines.filter((line) => chosen.includes(line));
+  const onBestPage = (line: Line) => line.page === best.line.page;
+  return {
+    best: best.line,
+    found: [...inOrder.filter(onBestPage), ...inOrder.filter((line) => !onBestPage(line))],
+  };
 }
 
 /** Words with the same meaning count once: "how long does it take" asks about one thing, the time. */
