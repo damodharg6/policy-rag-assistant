@@ -1,152 +1,817 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Anek Latin Variable", system-ui, sans-serif;
-  --font-document: "Source Serif 4 Variable", Georgia, serif;
-  --color-desk: #e9efee;
-  --color-paper: #ffffff;
-  --color-ink: #17322f;
-  --color-muted: #506461;
-  --color-line: #c3d0cd;
-  --color-accent: #0a6255;
-  --color-problem: #a3261c;
-  --color-flag-1: #f3c63a;
-  --color-flag-2: #f4a3bb;
-  --color-flag-3: #8cc4ee;
-  --color-flag-4: #9fd08a;
-  --color-flag-5: #f5aa6a;
-  --shadow-lift: 0 6px 24px rgb(23 50 47 / 0.1);
+  --font-sans: "Public Sans Variable", system-ui, sans-serif;
+  --font-document: "STIX Two Text Variable", "Times New Roman", serif;
+  --font-pen: "Kalam", cursive;
+  --color-bed: #4b5058;
+  --color-chrome: #3e434a;
+  --color-bar: #2b2f35;
+  --color-edge: #22252a;
+  --color-light: #f4f5f7;
+  --color-light-muted: #c9cdd4;
+  --color-sheet: #ffffff;
+  --color-ink: #17181b;
+  --color-muted: #565a61;
+  --color-line: #c8cbd0;
+  --color-marker: #ff9ccb;
+  --color-pen: #193aab;
+  --color-problem: #a81f16;
 }
 
 @layer base {
   body {
-    background: var(--color-desk);
+    background: var(--color-bed);
     color: var(--color-ink);
-    font-size: 1.0625rem;
   }
   :focus-visible {
-    outline: 3px solid var(--color-accent);
+    outline: 3px solid var(--color-pen);
     outline-offset: 2px;
   }
-  code {
-    font-size: 0.9em;
-    font-weight: 600;
+  .bar :focus-visible,
+  .strip :focus-visible,
+  .pane :focus-visible {
+    outline-color: #fff;
+  }
+  .slip :focus-visible {
+    outline-color: var(--color-pen);
+  }
+  code,
+  pre {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 0.84em;
   }
 }
 
+/* The reader: a bar on top, then pages, the open page and the question. */
 @layer components {
+  .reader {
+    --bar: 3.25rem;
+    display: grid;
+    grid-template-columns: 8.25rem minmax(0, 1fr) clamp(21.5rem, 28vw, 26rem);
+    grid-template-rows: var(--bar) auto;
+  }
+  .skip {
+    position: fixed;
+    top: 0.4rem;
+    left: 0.5rem;
+    z-index: 30;
+    background: #fff;
+    padding: 0.5rem 1rem;
+    font-weight: 600;
+    transform: translateY(-200%);
+  }
+  .skip:focus {
+    transform: none;
+  }
+  .bar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem 1.5rem;
+    border-bottom: 1px solid var(--color-edge);
+    background: var(--color-bar);
+    padding: 0 1rem;
+    color: var(--color-light);
+    font-size: 0.9375rem;
+  }
+  .bar-title {
+    font-size: 1rem;
+    font-weight: 650;
+  }
+  .bar-place {
+    overflow: hidden;
+    color: var(--color-light-muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .bar-notice {
+    color: var(--color-light-muted);
+  }
+  .bar-links {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 1.25rem;
+    margin-left: auto;
+  }
+  .bar-links a:not(.key),
+  .pane-link {
+    text-decoration: underline;
+    text-decoration-color: rgb(255 255 255 / 0.5);
+    text-underline-offset: 0.25em;
+  }
+  .bar-links a:not(.key):hover,
+  .pane-link:hover {
+    text-decoration-color: #fff;
+  }
+  .bar-select {
+    display: none;
+  }
+
+  .strip {
+    position: sticky;
+    top: var(--bar);
+    height: calc(100dvh - var(--bar));
+    overflow-y: auto;
+    border-right: 1px solid var(--color-edge);
+    background: var(--color-chrome);
+    padding: 1rem 0 2rem;
+    color: var(--color-light);
+    scrollbar-color: #7b818a transparent;
+    scrollbar-width: thin;
+  }
+  .strip section {
+    margin-top: 1.1rem;
+  }
+  .strip-title {
+    margin: 0 0.75rem 0.5rem;
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    font-weight: 600;
+  }
+  .strip-text {
+    margin: -0.25rem 0.75rem 0;
+    color: var(--color-light-muted);
+    font-size: 0.8125rem;
+  }
+  .thumb {
+    position: relative;
+    padding: 0.4rem 0 0.5rem;
+    color: var(--color-light-muted);
+    text-align: center;
+  }
+  .thumb-paper {
+    width: 84px;
+    height: 118px;
+    margin: 0 auto 0.3rem;
+    overflow: hidden;
+    background: var(--color-sheet);
+    color: var(--color-ink);
+    text-align: left;
+  }
+  .thumb-open {
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+  }
+  .thumb-open::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .thumb-open:focus-visible {
+    outline: none;
+  }
+  .thumb:has(:focus-visible) {
+    outline: 3px solid #fff;
+    outline-offset: -3px;
+  }
+  .thumb:hover .thumb-paper {
+    outline: 2px solid var(--color-light-muted);
+    outline-offset: 2px;
+  }
+  .thumb-open[aria-current] {
+    color: #fff;
+    font-weight: 700;
+  }
+  .thumb:has(> [aria-current]) .thumb-paper {
+    outline: 3px solid #fff;
+    outline-offset: 2px;
+  }
+  /* A real page, drawn at its normal size and then made small. */
+  .thumb-scale {
+    container-type: inline-size;
+    width: 760px;
+    transform: scale(0.11053);
+    transform-origin: 0 0;
+  }
+
+  .desk {
+    min-width: 0;
+    padding: 1.5rem 1.75rem 4rem;
+  }
+  .desk-column {
+    container-type: inline-size;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+    max-width: 52rem;
+    margin: 0 auto;
+  }
+
+  .pane {
+    position: sticky;
+    top: var(--bar);
+    display: flex;
+    flex-direction: column;
+    height: calc(100dvh - var(--bar));
+    overflow-y: auto;
+    border-left: 1px solid var(--color-edge);
+    background: var(--color-chrome);
+    padding: 1.1rem 1.25rem 1.5rem;
+    color: var(--color-light);
+    scrollbar-color: #7b818a transparent;
+    scrollbar-width: thin;
+  }
+  .pane-title {
+    margin-bottom: 0.6rem;
+    font-size: 1.1875rem;
+    font-weight: 650;
+  }
+  .pane-text {
+    color: var(--color-light-muted);
+    font-size: 0.875rem;
+    line-height: 1.45;
+  }
+  .pane-keys {
+    display: none;
+  }
+  .pane-answers {
+    display: grid;
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+  .ready-title {
+    margin-bottom: 0.5rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+  .ready {
+    border-top: 1px solid rgb(255 255 255 / 0.22);
+  }
+  .ready button {
+    width: 100%;
+    border-bottom: 1px solid rgb(255 255 255 / 0.22);
+    padding: 0.55rem 0.25rem;
+    font-size: 0.9375rem;
+    line-height: 1.35;
+    text-align: left;
+    cursor: pointer;
+  }
+  .ready button:hover {
+    background: var(--color-bar);
+  }
+
+  /* The question field and its key */
+  .ask-field {
+    display: flex;
+    align-items: stretch;
+    border: 1px solid #9aa0a9;
+    background: var(--color-edge);
+  }
+  .ask-field:focus-within {
+    border-color: #fff;
+    outline: 2px solid #fff;
+  }
+  .ask-field :is(input, textarea) {
+    min-width: 0;
+    flex: 1;
+    resize: none;
+    padding: 0.6rem 0.75rem;
+    font-size: 1rem;
+    line-height: 1.4;
+    outline: none;
+  }
+  .ask-field ::placeholder {
+    color: #b4b9c1;
+    opacity: 1;
+  }
+  .key {
+    display: inline-block;
+    border-radius: 3px;
+    background: #fff;
+    padding: 0.4rem 0.95rem;
+    color: var(--color-ink);
+    font-weight: 650;
+    cursor: pointer;
+  }
+  .key:hover {
+    background: #dfe2e7;
+  }
+  .key:disabled {
+    background: transparent;
+    color: #b4b9c1;
+    cursor: not-allowed;
+  }
+  .ask-field .key {
+    border-radius: 0;
+  }
+  .filter {
+    display: grid;
+    gap: 0.25rem;
+    font-size: 0.875rem;
+  }
+  .filter :is(select, input) {
+    width: 100%;
+    min-height: 2.4rem;
+    border: 1px solid #9aa0a9;
+    background: var(--color-edge);
+    padding: 0.35rem 0.5rem;
+    color-scheme: dark;
+  }
+
+  /* The answer slip */
+  .slip {
+    background: var(--color-sheet);
+    padding: 1rem 1.1rem 1.1rem;
+    color: var(--color-ink);
+    font-family: var(--font-document);
+    font-size: 1.0625rem;
+    line-height: 1.45;
+  }
+  .slip-question {
+    margin-bottom: 0.6rem;
+    border-bottom: 1px solid var(--color-ink);
+    padding-bottom: 0.5rem;
+    font-weight: 700;
+    text-wrap: balance;
+  }
+  .slip p + p {
+    margin-top: 0.65rem;
+  }
   .flag {
     display: inline-flex;
     align-items: center;
-    flex: none;
     height: 1.5rem;
-    padding: 0 0.85rem 0 0.5rem;
+    background: var(--color-marker);
+    padding: 0 0.55rem 0 0.95rem;
     color: var(--color-ink);
-    font-size: 0.95rem;
-    font-weight: 700;
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    font-weight: 650;
     line-height: 1;
-    clip-path: polygon(0 0, calc(100% - 0.5rem) 0, 100% 50%, calc(100% - 0.5rem) 100%, 0 100%);
+    white-space: nowrap;
+    clip-path: polygon(0.55rem 0, 100% 0, 100% 100%, 0.55rem 100%, 0 50%);
+  }
+  .flag-unused {
+    background: transparent;
+    color: inherit;
+    font-weight: inherit;
+  }
+  .flag-number {
+    margin-right: 0.4rem;
+    border-right: 1px solid currentColor;
+    padding-right: 0.4rem;
   }
   .flag-button {
-    margin-right: 0.25rem;
-    cursor: pointer;
+    margin-right: 0.3rem;
+    padding: 0.15rem 0;
     vertical-align: middle;
+    cursor: pointer;
   }
-  .flag-button:hover {
-    filter: brightness(0.92);
+  .flag-button[aria-current] .flag {
+    box-shadow: inset 0 -3px 0 var(--color-ink);
   }
-  .source {
-    border-left: 4px solid transparent;
-    background: var(--color-paper);
-    padding: 1rem 1.25rem;
+  .flag-button:hover .flag {
+    background: var(--color-ink);
+    color: #fff;
   }
-  .source[data-opened="true"] {
-    border-left-color: var(--color-ink);
+}
+
+/* The sheets. All sizes follow the width of the sheet, so a page keeps its lines like a PDF does. */
+@layer components {
+  .sheet {
+    --left: 11cqi;
+    --right: 5cqi;
+    --margin: 21cqi;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    aspect-ratio: 210 / 297;
+    scroll-margin-top: calc(var(--bar) + 1.5rem);
+    background: var(--color-sheet);
+    padding: 8.5cqi var(--right) 5.5cqi var(--left);
+    font-family: var(--font-document);
+    font-size: max(1rem, 2.3cqi);
+    line-height: 1.48;
+    outline: 1px solid var(--color-edge);
   }
-  .source:focus {
+  .sheet a:not(.paper-key) {
+    color: var(--color-pen);
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+  .sheet a:not(.paper-key):hover {
+    text-decoration-thickness: 2px;
+  }
+  .sheet-title {
+    position: relative;
+    margin-bottom: 1.1em;
+    font-size: 1.65em;
+    line-height: 1.15;
+    font-weight: 600;
+    text-wrap: balance;
+  }
+  .sheet-number {
+    position: absolute;
+    right: calc(100% + 0.55em);
+    font-weight: 400;
+  }
+  .sheet-foot {
+    display: flex;
+    justify-content: space-between;
+    margin-top: auto;
+    padding-top: 1.6em;
+    color: var(--color-muted);
+    font-size: 0.82em;
+  }
+
+  /* Text on the left, room for a remark on the right. */
+  .para {
+    position: relative;
+    margin-bottom: 0.85em;
+    padding-right: var(--margin);
+    text-align: justify;
+    text-wrap: pretty;
+    hyphens: auto;
+  }
+  .para-number {
+    position: absolute;
+    right: calc(100% + 0.9em);
+    font-variant-numeric: tabular-nums;
+  }
+  .run-in,
+  .run-in + p {
+    display: inline;
+  }
+  .run-in {
+    font-weight: 700;
+  }
+  .note {
+    position: absolute;
+    top: 0;
+    right: calc(-0.2 * var(--right));
+    width: calc(var(--margin) - 1.5cqi);
+    color: var(--color-pen);
+    font-family: var(--font-pen);
+    font-size: 0.93em;
+    line-height: 1.25;
+    text-align: left;
+    hyphens: none;
+    transform: rotate(-2deg);
+  }
+
+  /* The one thing that may be pink: the line that answers. */
+  .line {
     outline: none;
   }
-  .button {
-    border-radius: 0.5rem;
-    background: var(--color-accent);
-    padding: 0.55rem 1.4rem;
-    color: white;
+  .line[data-marked] {
+    background: linear-gradient(var(--color-marker), var(--color-marker)) no-repeat;
+    animation: stroke 1000ms 150ms cubic-bezier(0.4, 0.05, 0.3, 1) backwards;
+  }
+  .line[data-marked]::after {
+    content: "";
+    position: absolute;
+    right: calc(-1 * var(--right) - 1.1em);
+    width: 2.7em;
+    height: 1.3em;
+    background: var(--color-marker);
+    clip-path: polygon(0.5em 0, 100% 0, 100% 100%, 0.5em 100%, 0 50%);
+  }
+  @keyframes stroke {
+    from {
+      background-size: 0% 100%;
+    }
+    to {
+      background-size: 100% 100%;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .line[data-marked] {
+      animation: none;
+    }
+  }
+
+  .figure {
+    margin: 0.4em 0 1.2em;
+  }
+  .caption {
+    margin-top: 0.7em;
+    font-size: 0.88em;
+    line-height: 1.4;
+  }
+  .caption b {
+    font-weight: 700;
+  }
+  .footnote {
+    border-top: 1px solid var(--color-ink);
+    padding-top: 0.5em;
+    font-size: 0.88em;
+  }
+
+  /* Controls on paper look like the fields of a printed form. */
+  .paper-key {
+    display: inline-block;
+    border: 1.5px solid var(--color-ink);
+    background: #fff;
+    padding: 0.4em 0.9em;
+    font-family: var(--font-sans);
+    font-size: 0.82em;
     font-weight: 600;
+    line-height: 1.3;
     cursor: pointer;
   }
-  .button-large {
-    padding: 0.8rem 1.8rem;
-    font-size: 1.15rem;
-  }
-  .button:hover {
+  .paper-key:hover:not(:disabled),
+  .paper-key[aria-pressed="true"],
+  .paper-key-full {
     background: var(--color-ink);
+    color: #fff;
   }
-  .button:disabled {
-    background: var(--color-line);
+  .paper-key-full:hover {
+    background: var(--color-pen);
+    border-color: var(--color-pen);
+  }
+  .paper-key:disabled {
+    border-color: var(--color-line);
     color: var(--color-muted);
     cursor: not-allowed;
   }
-  .button-quiet {
-    background: transparent;
-    color: var(--color-accent);
-    box-shadow: inset 0 0 0 2px var(--color-accent);
+}
+
+/* The assistant: the page with the source, and the start page. */
+@layer components {
+  .source-head {
+    margin-bottom: 2.2em;
+    border-bottom: 1px solid var(--color-ink);
+    padding-bottom: 0.9em;
+    color: var(--color-muted);
   }
-  .button-quiet:disabled {
-    box-shadow: none;
-  }
-  .button-quiet:hover:not(:disabled) {
-    color: var(--color-accent);
-    background: var(--color-desk);
-  }
-  .suggestion {
-    border: 1px solid var(--color-line);
-    border-radius: 0.5rem;
-    background: var(--color-paper);
-    padding: 0.5rem 0.9rem;
-    text-align: left;
-    font-weight: 500;
-    cursor: pointer;
-  }
-  .suggestion:hover {
-    border-color: var(--color-accent);
-    color: var(--color-accent);
-  }
-  .link {
-    color: var(--color-accent);
-    font-weight: 600;
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-  }
-  .link:hover {
+  .source-title {
     color: var(--color-ink);
+    font-size: 1.3em;
+    line-height: 1.25;
+    font-weight: 600;
   }
-  /* The demo: pages change places as each search step sorts them again. */
-  .slip {
-    position: absolute;
-    inset-inline: 0;
-    height: 3.25rem;
-    transition:
-      transform 600ms cubic-bezier(0.3, 0, 0.1, 1),
-      opacity 300ms;
+  .source-section {
+    margin-bottom: 0.5em;
+    font-size: 1.25em;
+    font-weight: 700;
   }
-  @media (prefers-reduced-motion: reduce) {
-    .slip {
-      transition: none;
+  .source-text {
+    font-size: 1.18em;
+    line-height: 1.6;
+    white-space: pre-line;
+  }
+  mark {
+    background: transparent;
+    color: inherit;
+  }
+  .passage[data-marked] {
+    display: block;
+    margin-left: -1.1em;
+    background: linear-gradient(var(--color-marker), var(--color-marker)) no-repeat 0 0 / 0.45em 100%;
+    padding-left: 1.1em;
+    outline: none;
+    animation: stroke-down 800ms 150ms ease-in-out backwards;
+  }
+  @keyframes stroke-down {
+    from {
+      background-size: 0.45em 0%;
     }
   }
-  .field {
-    display: grid;
-    gap: 0.25rem;
-    font-size: 0.95rem;
-    font-weight: 500;
+  @media (prefers-reduced-motion: reduce) {
+    .passage[data-marked] {
+      animation: none;
+    }
   }
-  .field :is(select, input) {
+  .slips {
+    display: grid;
+    gap: 1rem;
+  }
+  .slip-status {
+    color: var(--color-muted);
+    font-size: 0.95em;
+  }
+  .welcome-title {
+    max-width: 13em;
+    margin-bottom: 0.7em;
+    font-size: 2.35em;
+    line-height: 1.08;
+    font-weight: 600;
+    letter-spacing: -0.012em;
+    text-wrap: balance;
+  }
+  .welcome-questions {
+    margin: 0.3em 0 1.6em;
+    border-top: 1px solid var(--color-ink);
+  }
+  .welcome-questions button {
     width: 100%;
-    min-height: 2.5rem;
-    border: 1px solid var(--color-muted);
-    border-radius: 0.375rem;
-    background: var(--color-paper);
-    padding: 0.4rem 0.6rem;
-    font-weight: 400;
+    border-bottom: 1px solid var(--color-line);
+    padding: 0.42em 0;
+    color: var(--color-pen);
+    text-align: left;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+  .welcome-questions button:hover {
+    text-decoration-color: currentColor;
+  }
+  .welcome-documents {
+    margin-bottom: 1.6em;
+    padding-right: var(--margin);
+  }
+  .welcome-documents li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1em;
+  }
+  .welcome-documents span:last-child {
+    white-space: nowrap;
+  }
+}
+
+/* A tablet has no room for the pictures of the pages, so a list of pages in the bar takes their place. */
+@layer components {
+  @media (max-width: 1179px) {
+    .reader {
+      grid-template-columns: minmax(0, 1fr) 21rem;
+    }
+    .strip,
+    .bar-place,
+    .bar-notice {
+      display: none;
+    }
+    .bar-select {
+      display: block;
+      order: 1;
+      min-width: 0;
+      max-width: 22rem;
+      height: 2.1rem;
+      border: 1px solid #9aa0a9;
+      background: var(--color-edge);
+      padding: 0 0.5rem;
+      color-scheme: dark;
+      text-overflow: ellipsis;
+    }
+    .bar-links {
+      order: 2;
+    }
+    .desk {
+      padding-inline: 1rem;
+    }
+  }
+
+  /* On a phone the page fills the screen and the question field stays at the bottom. */
+  @media (max-width: 819px) {
+    .reader {
+      --bar: 6.1rem;
+      display: block;
+    }
+    .reader:not(:has(.bar-select)) {
+      --bar: 3.25rem;
+    }
+    .bar {
+      flex-wrap: wrap;
+      align-content: center;
+      height: var(--bar);
+    }
+    .bar-select {
+      order: 3;
+      flex: 1 0 100%;
+      max-width: none;
+      height: 2.5rem;
+      font-size: 1rem;
+    }
+    .bar-links a:not(.key) {
+      display: none;
+    }
+    .bar-links a.bar-keep {
+      display: inline;
+    }
+    .desk {
+      padding: 0 0 8rem;
+    }
+    .desk-column {
+      gap: 0.6rem;
+      max-width: none;
+    }
+    .sheet {
+      --left: 2.5rem;
+      --right: 1.1rem;
+      --margin: 0px;
+      aspect-ratio: auto;
+      scroll-margin-top: var(--bar);
+      padding: 1.6rem var(--right) 1.25rem var(--left);
+      font-size: 1.125rem;
+      outline: none;
+    }
+    .sheet-title {
+      font-size: 1.5rem;
+    }
+    .sheet-number,
+    .para-number {
+      right: auto;
+      left: calc(1.1rem - var(--left));
+    }
+    .para {
+      text-align: left;
+    }
+    .note {
+      position: static;
+      width: auto;
+      margin-top: 0.3em;
+      transform: rotate(-0.6deg);
+    }
+    .line[data-marked]::after {
+      right: calc(-1 * var(--right));
+      width: 0.9rem;
+    }
+
+    .pane {
+      position: fixed;
+      inset: auto 0 0;
+      z-index: 20;
+      height: auto;
+      max-height: calc(100dvh - var(--bar));
+      overflow: visible;
+      border: 0;
+      border-top: 1px solid var(--color-edge);
+      padding: 0 0.75rem calc(0.7rem + env(safe-area-inset-bottom));
+      box-shadow: 0 -2px 0 rgb(0 0 0 / 0.25);
+    }
+    .pane-title {
+      display: none;
+    }
+    .pane-keys {
+      order: 0;
+      display: flex;
+      justify-content: space-between;
+    }
+    .pane-keys:empty {
+      height: 0.7rem;
+    }
+    .pane-keys button {
+      min-height: 2.75rem;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 0.25em;
+    }
+    .pane-answers {
+      order: 1;
+      min-height: 0;
+      max-height: 52dvh;
+      margin: 0 0 0.75rem;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+    .pane-answers[data-panel="closed"],
+    .pane-answers[data-panel="answer"] .pane-questions,
+    .pane-answers[data-panel="questions"] .pane-answer,
+    .ready-title {
+      display: none;
+    }
+    .slip {
+      padding: 0.7rem 0.9rem 0.8rem;
+    }
+    .ask-field textarea {
+      height: 2.8rem;
+    }
+    .source,
+    .welcome {
+      --left: 1.1rem;
+    }
+    .welcome-title {
+      font-size: 2.05rem;
+    }
+    .pane-ask {
+      order: 2;
+    }
+  }
+}
+
+/* On paper only the document is left, one sheet on each page. */
+@media print {
+  @page {
+    size: A4;
+    margin: 0;
+  }
+  .bar,
+  .strip,
+  .pane,
+  .skip {
+    display: none;
+  }
+  .reader,
+  .desk-column {
+    display: block;
+    max-width: none;
+  }
+  .desk {
+    padding: 0;
+  }
+  .sheet {
+    outline: none;
+  }
+  .sheet:not(:last-child) {
+    break-after: page;
   }
 }

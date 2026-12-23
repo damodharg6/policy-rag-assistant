@@ -12,8 +12,9 @@
     "test:model": "npm run get-model && vitest run --mode model"
   },
   "dependencies": {
-    "@fontsource-variable/anek-latin": "5.3.1",
-    "@fontsource-variable/source-serif-4": "5.3.2",
+    "@fontsource-variable/public-sans": "5.3.1",
+    "@fontsource-variable/stix-two-text": "5.3.1",
+    "@fontsource/kalam": "5.3.1",
     "@huggingface/tokenizers": "0.3.0",
     "onnxruntime-web": "1.31.1",
     "react": "19.3.1",
