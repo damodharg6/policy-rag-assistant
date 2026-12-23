@@ -238,7 +238,7 @@
 }
 
 @layer components {
-  @media (max-width: 819px) {
+  @media screen and (max-width: 819px) {
     .memo {
       gap: 0.1em 0.8em;
       margin: 0 0 1.2em calc(1.1rem - var(--left));

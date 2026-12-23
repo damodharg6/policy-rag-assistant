@@ -432,7 +432,6 @@
     margin-bottom: 0.85em;
     padding-right: var(--margin);
     text-align: justify;
-    text-wrap: pretty;
     hyphens: auto;
   }
   .para-number {
@@ -636,7 +635,7 @@
 
 /* A tablet has no room for the pictures of the pages, so a list of pages in the bar takes their place. */
 @layer components {
-  @media (max-width: 1179px) {
+  @media screen and (max-width: 1179px) {
     .reader {
       grid-template-columns: minmax(0, 1fr) 21rem;
     }
@@ -666,7 +665,7 @@
   }
 
   /* On a phone the page fills the screen and the question field stays at the bottom. */
-  @media (max-width: 819px) {
+  @media screen and (max-width: 819px) {
     .reader {
       --bar: 6.1rem;
       display: block;
@@ -816,6 +815,8 @@
   }
   .sheet {
     outline: none;
+    aspect-ratio: auto;
+    height: 296mm; /* a little less than A4, or a rounding error gives an empty page */
   }
   .sheet:not(:last-child) {
     break-after: page;
