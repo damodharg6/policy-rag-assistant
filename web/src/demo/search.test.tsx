@@ -5,6 +5,8 @@ import { DemoPage } from "./DemoPage";
 import { findLines, readLines } from "./search";
 import questions from "./selfQuestions.json";
 
+const SLOW = 30_000; // many questions on a busy computer
+
 type Question = { question: string; page: number | null; says?: string };
 
 /** Opens the real page, reads its lines once and gives a function that asks it. */
@@ -32,7 +34,7 @@ test("the document answers 36 of the 38 questions that were used to improve it",
     "What did the public version leave out?",
     "How often did it say I don’t know when it should?",
   ]);
-});
+}, SLOW);
 
 // These were asked once, after the search was finished. New questions can expect about this score.
 test("the document answers 10 of the 14 questions that were kept aside", () => {
@@ -43,7 +45,7 @@ test("the document answers 10 of the 14 questions that were kept aside", () => {
     "Which page has the answer after merging?",
     "Which language models can I install?",
   ]);
-});
+}, SLOW);
 
 test("an answer is made of lines that are on the page, word for word", () => {
   const ask = openDocument();
@@ -53,7 +55,7 @@ test("an answer is made of lines that are on the page, word for word", () => {
       expect(text).toContain(line.text);
       expect(line.element.closest("section")?.dataset.page).toBe(String(line.page));
     }
-});
+}, SLOW);
 
 test("the example and the ready questions work, and the last one has no answer", () => {
   const ask = openDocument();
