@@ -334,7 +334,7 @@ function Ending({ time }: { time: number }) {
   return (
     <g opacity={shown}>
       <rect x="684" y="96" width="536" height="376" fill="#fff" />
-      <text x="710" y="140" fontSize="23" fontWeight="700" fill={INK}>
+      <text x="710" y="140" fontSize="21" fontWeight="700" fill={INK}>
         {question}
       </text>
       <line x1="710" x2="1194" y1="158" y2="158" stroke={INK} strokeWidth="1.5" />
@@ -357,7 +357,7 @@ function Ending({ time }: { time: number }) {
         </g>
       ))}
 
-      <rect x="60" y="40" width="580" height="520" fill="#fff" />
+      <rect x="60" y="40" width="580" height="490" fill="#fff" />
       <text x="108" y="98" fontSize="22" fontStyle="italic" fill={MUTED}>
         {source.title}
       </text>
@@ -378,7 +378,7 @@ function Ending({ time }: { time: number }) {
           </text>
         </g>
       ))}
-      <text x="590" y="536" fontSize="20" fill={MUTED} textAnchor="end">
+      <text x="590" y="506" fontSize="20" fill={MUTED} textAnchor="end">
         Page {source.page}
       </text>
     </g>

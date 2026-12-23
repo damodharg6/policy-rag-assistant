@@ -331,6 +331,11 @@
     font-weight: 700;
     text-wrap: balance;
   }
+  .slip a {
+    color: var(--color-pen);
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
   .slip p + p {
     margin-top: 0.65rem;
   }
@@ -528,6 +533,7 @@
   }
   .paper-key:disabled {
     border-color: var(--color-line);
+    background: #fff;
     color: var(--color-muted);
     cursor: not-allowed;
   }
