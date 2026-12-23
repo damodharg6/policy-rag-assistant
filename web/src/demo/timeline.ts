@@ -66,33 +66,33 @@ function mix(from: Box, to: Box, amount: number): Box {
 }
 
 export const titles = [...new Set(parts.map((part) => part.title))];
-export const DOCUMENT = { width: 250, height: 330, top: 110 };
+export const DOCUMENT = { width: 320, height: 420, top: 70 };
 
 export function documentLeft(index: number): number {
-  return 155 + index * 360;
+  return 90 + index * 390;
 }
 
 function onDocument(index: number): Box {
   const part = parts[index]!;
   return {
-    x: documentLeft(titles.indexOf(part.title)) + 14,
-    y: DOCUMENT.top + 86 + (part.page - 1) * 78,
-    width: 222,
-    height: 62,
+    x: documentLeft(titles.indexOf(part.title)) + 24,
+    y: DOCUMENT.top + 100 + (part.page - 1) * 98,
+    width: 272,
+    height: 72,
   };
 }
 
 function onGrid(index: number): Box {
   return {
-    x: 76 + (index % 4) * 286,
-    y: 130 + Math.floor(index / 4) * 190,
-    width: 270,
-    height: 160,
+    x: 60 + (index % 4) * 293,
+    y: 72 + Math.floor(index / 4) * 220,
+    width: 281,
+    height: 184,
   };
 }
 
 export const CENTRE = { x: 640, y: 300 };
-const DOT = { width: 196, height: 44 };
+const DOT = { width: 254, height: 46 };
 
 /** The real similarity decides the distance: closer to the question means a closer meaning. */
 export function distance(closeness: number): number {
@@ -103,14 +103,14 @@ function onMap(index: number): Box {
   const angle = (index / parts.length) * Math.PI * 2 - Math.PI / 2 + 0.4;
   const away = distance(parts[index]!.closeness);
   return {
-    x: CENTRE.x + Math.cos(angle) * away * 1.85 - DOT.width / 2,
-    y: CENTRE.y + Math.sin(angle) * away * 0.88 - DOT.height / 2,
+    x: CENTRE.x + Math.cos(angle) * away * 1.98 - DOT.width / 2,
+    y: CENTRE.y + Math.sin(angle) * away * 0.9 - DOT.height / 2,
     ...DOT,
   };
 }
 
 function onList(rank: number): Box {
-  return { x: 76, y: 112 + rank * 78, width: 470, height: 66 };
+  return { x: 60, y: 106 + rank * 80, width: 490, height: 70 };
 }
 
 /** The place of one part, the strength it is drawn with, and what is written on it. */
