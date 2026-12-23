@@ -1,4 +1,6 @@
+import { percent } from "./numbers";
 import results from "./results.json";
+import { Line, Paragraph, Sheet } from "./Sheet";
 
 const NAMES: Record<string, string> = {
   keyword: "Keyword search",
@@ -7,122 +9,97 @@ const NAMES: Record<string, string> = {
   reranked: "Merged and re-ranked",
 };
 
-const percent = (right: number, of: number) => `${((100 * right) / of).toFixed(1)}%`;
-
 /** The numbers come from results.json, which "make eval" writes. Nothing here is typed by hand. */
 export function Results() {
   const { right_answers: answered, cites_right_page: cited, said_i_dont_know: unknown } = results;
+  const best = results.search.find((item) => item.method === "reranked")!;
   const day = new Date(`${results.date}T00:00:00`).toLocaleDateString("en-IN", {
     day: "numeric",
     month: "long",
     year: "numeric",
   });
   return (
-    <section className="border-t border-line py-14" aria-labelledby="results-title">
-      <h2 id="results-title" className="text-3xl font-bold">
-        First results on real RBI documents
-      </h2>
-      <p className="mt-3 max-w-prose text-lg">
-        Five RBI documents, 334 pages, {answered.of + unknown.of} questions. Measured on {day} on a
-        laptop.
-      </p>
-      <div className="mt-8 grid gap-x-12 gap-y-10 lg:grid-cols-2">
-        <div>
-          <h3 className="font-semibold">Is the right page in the top five?</h3>
-          <dl className="mt-4 space-y-4">
+    <Sheet id="results">
+      <Paragraph>
+        <Line>
+          The test used five RBI documents, 334 pages and {answered.of + unknown.of} questions.
+        </Line>{" "}
+        <Line>It was measured on {day} on a laptop.</Line>
+      </Paragraph>
+
+      <figure className="figure">
+        <table className="search-table">
+          <caption className="sr-only">Is the right page in the top five?</caption>
+          <tbody>
             {results.search.map(({ method, found, of }) => (
-              <div key={method}>
-                <div className="flex justify-between gap-4 text-lg">
-                  <dt>{NAMES[method]}</dt>
-                  <dd className="font-semibold">
-                    {percent(found, of)}{" "}
-                    <span className="font-normal text-muted">
-                      ({found} of {of})
-                    </span>
-                  </dd>
-                </div>
-                <div className="mt-1 h-3 rounded-full bg-line">
-                  <div
-                    className={`h-3 rounded-full ${method === "reranked" ? "bg-accent" : "bg-muted"}`}
-                    style={{ width: percent(found, of) }}
-                  />
-                </div>
-              </div>
+              <tr key={method} data-best={method === "reranked" || undefined}>
+                <th scope="row">{NAMES[method]}</th>
+                <td className="squares">
+                  <Squares filled={found} of={of} />
+                </td>
+                <td>
+                  {found} of {of}
+                </td>
+                <td>{percent(found, of)}</td>
+              </tr>
             ))}
-          </dl>
-        </div>
-        <dl className="grid content-start gap-6 text-lg">
-          <Measure value={percent(answered.right, answered.of)}>
-            of the answerable questions got the right fact with the right page ({answered.right} of{" "}
-            {answered.of}). {cited.right} cite the right page
-          </Measure>
-          <Measure value={percent(unknown.right, unknown.of)}>
-            of the questions without an answer got “I don’t know” ({unknown.right} of {unknown.of})
-          </Measure>
-          <Measure value={`${results.median_seconds} s`}>
-            is the middle answer time. 95% are done within {results.p95_seconds} s
-          </Measure>
-        </dl>
-      </div>
-      <p className="mt-8 max-w-prose text-muted">
-        These are development questions, used to improve the system, so they flatter it. The
-        expected pages still need a check by hand. The final score will come from separate questions
-        that are kept aside.
-      </p>
-      <PaperCard />
-    </section>
+          </tbody>
+        </table>
+        <figcaption className="caption">
+          <b>Figure 4.</b> Is the right page in the top five? One square is one question that has an
+          answer. A black square means the page was found.
+        </figcaption>
+      </figure>
+
+      <Paragraph title="Search.">
+        <Line>
+          After merging and re-ranking, the right page was in the top five for {best.found} of{" "}
+          {best.of} questions ({percent(best.found, best.of)}).
+        </Line>
+      </Paragraph>
+      <Paragraph title="Answers.">
+        <Line>
+          {percent(answered.right, answered.of)} of the answerable questions got the right fact with
+          the right page ({answered.right} of {answered.of}).
+        </Line>{" "}
+        <Line>
+          {cited.right} of {cited.of} answers cite the right page.
+        </Line>
+      </Paragraph>
+      <Paragraph title="No answer in the documents.">
+        <Line>
+          {percent(unknown.right, unknown.of)} of the questions without an answer got “I don’t know”
+          ({unknown.right} of {unknown.of}).
+        </Line>
+      </Paragraph>
+      <Paragraph title="Speed.">
+        <Line>The middle answer time is {results.median_seconds} s.</Line>{" "}
+        <Line>95% of the answers are done within {results.p95_seconds} s.</Line>
+      </Paragraph>
+      <Paragraph title="How far to trust this." note="Read these numbers with care.">
+        <Line>These are development questions, used to improve the system, so they flatter it.</Line>{" "}
+        <Line>The expected pages still need a check by hand.</Line>{" "}
+        <Line>The final score will come from separate questions that are kept aside.</Line>
+      </Paragraph>
+    </Sheet>
   );
 }
 
-/** The paper as a card: read it in the browser, save it, or send a comment. */
-function PaperCard() {
+/** One square for each question, so a small test looks as small as it is. */
+function Squares({ filled, of }: { filled: number; of: number }) {
   return (
-    <article className="mt-12 grid gap-6 rounded-xl bg-paper p-6 shadow-lift sm:grid-cols-[9rem_1fr] sm:p-8">
-      <a href="paper.pdf" target="_blank" rel="noopener" aria-label="Open the paper">
-        <img
-          src="paper.png"
-          alt="First page of the paper"
-          width="288"
-          height="407"
-          loading="lazy"
-          className="w-36 border border-line"
+    <svg viewBox={`0 0 ${of * 12 - 2} 10`} aria-hidden="true">
+      {Array.from({ length: of }, (_, index) => (
+        <rect
+          key={index}
+          x={index * 12 + 0.5}
+          y="0.5"
+          width="9"
+          height="9"
+          fill={index < filled ? "currentColor" : "none"}
+          stroke="currentColor"
         />
-      </a>
-      <div>
-        <h3 className="text-2xl font-bold text-balance">
-          Checked Citations: A Local Question-Answering Assistant for Banking Regulations
-        </h3>
-        <p className="mt-1 text-muted">
-          Giddaluru Damodhar. Technical report, not peer reviewed. PDF.
-        </p>
-        <p className="mt-3 max-w-prose text-lg">
-          The method, the first results, what broke on real documents, and what the system still
-          gets wrong.
-        </p>
-        <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
-          <a href="paper.pdf" target="_blank" rel="noopener" className="button">
-            Read the paper
-          </a>
-          <a href="paper.pdf" download="checked-citations.pdf" className="link">
-            Save the PDF
-          </a>
-          <a
-            href="https://github.com/damodharg6/policy-rag-assistant/issues/new?title=Paper%20review:%20"
-            className="link"
-          >
-            Send a review on GitHub
-          </a>
-        </div>
-      </div>
-    </article>
-  );
-}
-
-function Measure({ value, children }: { value: string; children: React.ReactNode }) {
-  return (
-    <div className="grid grid-cols-[7rem_1fr] items-baseline gap-4">
-      <dt className="text-3xl font-bold">{value}</dt>
-      <dd>{children}</dd>
-    </div>
+      ))}
+    </svg>
   );
 }
