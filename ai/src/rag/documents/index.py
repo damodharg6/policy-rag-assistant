@@ -9,18 +9,18 @@ from sqlalchemy import Engine
 
 from policy_rag.config import get_settings
 from policy_rag.db import build_engine
-from policy_rag.documents.catalog import CatalogError, read_catalog
-from policy_rag.documents.extract import UnreadablePdfError, read_pdf
-from policy_rag.documents.split import CountTokens, SplitSettings, split_pages
-from policy_rag.documents.store import (
+from rag.documents.catalog import CatalogError, read_catalog
+from rag.documents.extract import UnreadablePdfError, read_pdf
+from rag.documents.split import CountTokens, SplitSettings, split_pages
+from rag.documents.store import (
     files_not_listed,
     fingerprint,
     replace_document,
     stored_fingerprint,
 )
-from policy_rag.documents.tokens import count_tokens
-from policy_rag.search.models import Embedder, LocalEmbedder
-from policy_rag.search.searcher import passage
+from rag.documents.tokens import count_tokens
+from rag.search.models import Embedder, LocalEmbedder
+from rag.search.searcher import passage
 
 
 @dataclass

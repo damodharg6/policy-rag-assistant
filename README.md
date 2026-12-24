@@ -60,6 +60,23 @@ flowchart LR
 | Website | React, TypeScript, Vite, Tailwind CSS |
 | Quality | pytest, Vitest, mypy (strict), Ruff, Docker Compose, GitHub Actions |
 
+## The folders
+
+```text
+policy-rag-assistant/
+├── frontend/      the document reader: overview, public demo and assistant (React)
+├── backend/       the API, settings, database and its migrations (FastAPI, PostgreSQL)
+├── ai/            everything that thinks: reads PDFs, searches, writes answers, checks them
+│   ├── src/rag/       documents, search, answers and evaluation, one folder for each
+│   └── scripts/       practice documents, comparisons, and the program that writes the paper
+├── data/          the list of documents, the test questions, and a place for your own PDFs
+├── tests/         fast tests, and tests with a real database
+├── docs/          results and design decisions
+├── compose.yaml   starts everything together
+├── Makefile       one short command for every job
+└── .env.example   the names of the settings; your own .env stays on your computer
+```
+
 ## The website
 
 The website looks and works like a document reader, because the point of the project is to check an answer
@@ -78,7 +95,7 @@ opens with the line marked.
 
 I test the overview's search with 52 questions. It marks the right line, or correctly finds none, for 36 of the 38 that
 I used to improve it, and for 10 of the 14 that I kept aside. The questions are in
-[selfQuestions.json](web/src/demo/selfQuestions.json).
+[selfQuestions.json](frontend/src/demo/selfQuestions.json).
 
 ## Start it
 
@@ -221,7 +238,7 @@ pages still need a check by hand. All answers, right and wrong, are in
 [docs/answers-dev.md](docs/answers-dev.md).
 
 **Paper:** [Checked Citations: A Local Question-Answering Assistant for Banking
-Regulations](web/public/paper.pdf) explains the method, the results and what broke on real documents. It is a
+Regulations](frontend/public/paper.pdf) explains the method, the results and what broke on real documents. It is a
 technical report and not peer reviewed.
 
 ## Design decisions

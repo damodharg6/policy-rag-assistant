@@ -8,8 +8,8 @@ from sqlalchemy import text
 
 from policy_rag.config import get_settings
 from policy_rag.db import build_engine
-from policy_rag.documents.index import index_documents
-from policy_rag.search.models import LocalEmbedder
+from rag.documents.index import index_documents
+from rag.search.models import LocalEmbedder
 from scripts.build_demo import TOPIC, write_documents
 
 

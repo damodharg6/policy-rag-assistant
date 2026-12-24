@@ -5,7 +5,7 @@ import pytest
 from reportlab.lib.pagesizes import A4
 from reportlab.pdfgen.canvas import Canvas
 
-from policy_rag.documents.extract import UnreadablePdfError, read_pdf
+from rag.documents.extract import UnreadablePdfError, read_pdf
 from tests.conftest import MakePdf
 
 

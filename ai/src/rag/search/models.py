@@ -10,7 +10,7 @@ from typing import Protocol
 from fastembed import TextEmbedding
 from fastembed.rerank.cross_encoder import TextCrossEncoder
 
-from policy_rag.documents.tokens import EMBEDDING_MODEL
+from rag.documents.tokens import EMBEDDING_MODEL
 
 RERANKER_MODEL = "BAAI/bge-reranker-base"
 EMBEDDING_SIZE = 384

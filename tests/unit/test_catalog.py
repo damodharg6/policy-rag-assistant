@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from policy_rag.documents.catalog import CatalogError, read_catalog
+from rag.documents.catalog import CatalogError, read_catalog
 
 HEADER = "file_name,title,publisher,issued_on,topic\n"
 

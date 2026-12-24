@@ -11,10 +11,10 @@ from pydantic import BaseModel, Field, StringConstraints, model_validator
 from sqlalchemy import Engine, text
 from starlette.background import BackgroundTask
 
-from policy_rag.answers.citations import Statement
-from policy_rag.answers.llm import LanguageModelError
-from policy_rag.answers.service import AnswerEvent, Finished, Outcome, SourcesFound
-from policy_rag.search.searcher import Filters
+from rag.answers.citations import Statement
+from rag.answers.llm import LanguageModelError
+from rag.answers.service import AnswerEvent, Finished, Outcome, SourcesFound
+from rag.search.searcher import Filters
 
 logger = logging.getLogger(__name__)
 

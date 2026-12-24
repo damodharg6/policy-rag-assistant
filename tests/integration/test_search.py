@@ -6,10 +6,10 @@ import pytest
 from sqlalchemy import URL, Engine
 
 from policy_rag.db import build_engine
-from policy_rag.documents.index import index_documents
-from policy_rag.evaluation.questions import Question, Split
-from policy_rag.evaluation.search_scores import score_method, to_markdown
-from policy_rag.search.searcher import RERANKED, Filters, Method, Searcher
+from rag.documents.index import index_documents
+from rag.evaluation.questions import Question, Split
+from rag.evaluation.search_scores import score_method, to_markdown
+from rag.search.searcher import RERANKED, Filters, Method, Searcher
 from tests.conftest import FakeEmbedder, FakeReranker, MakePdf, count_words
 from tests.integration.conftest import migrate
 

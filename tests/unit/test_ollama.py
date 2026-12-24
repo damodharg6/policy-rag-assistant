@@ -8,7 +8,7 @@ from typing import Any
 
 import pytest
 
-from policy_rag.answers.llm import CONTEXT_TOKENS, LanguageModelError, OllamaModel
+from rag.answers.llm import CONTEXT_TOKENS, LanguageModelError, OllamaModel
 
 Start = Callable[[int, list[dict[str, Any]]], OllamaModel]
 received: list[dict[str, Any]] = []

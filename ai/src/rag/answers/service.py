@@ -5,10 +5,10 @@ from dataclasses import dataclass
 from enum import StrEnum
 from typing import Protocol
 
-from policy_rag.answers.citations import Statement, check_line, lines_of
-from policy_rag.answers.llm import LanguageModel
-from policy_rag.answers.prompt import NO_ANSWER, RULES, build_prompt
-from policy_rag.search.searcher import Filters, Method, Result
+from rag.answers.citations import Statement, check_line, lines_of
+from rag.answers.llm import LanguageModel
+from rag.answers.prompt import NO_ANSWER, RULES, build_prompt
+from rag.search.searcher import Filters, Method, Result
 
 SOURCES = 5
 

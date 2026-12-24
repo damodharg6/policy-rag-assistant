@@ -30,4 +30,4 @@ data/page-check*.md
 local.mk
 
 # The search model of the public page: npm run get-model
-web/public/model/
+frontend/public/model/

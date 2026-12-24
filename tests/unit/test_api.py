@@ -5,8 +5,8 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
-from policy_rag.answers.llm import LanguageModelError
-from policy_rag.search.searcher import Filters
+from rag.answers.llm import LanguageModelError
+from rag.search.searcher import Filters
 from tests.conftest import FakeModel, FakeSearch, app_with, found
 
 

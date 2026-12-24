@@ -4,7 +4,7 @@ import math
 
 import pytest
 
-from policy_rag.search.models import EMBEDDING_SIZE, LocalEmbedder, LocalReranker
+from rag.search.models import EMBEDDING_SIZE, LocalEmbedder, LocalReranker
 
 pytestmark = pytest.mark.models
 

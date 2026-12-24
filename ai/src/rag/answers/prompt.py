@@ -3,7 +3,7 @@
 import unicodedata
 from collections.abc import Sequence
 
-from policy_rag.search.searcher import Result
+from rag.search.searcher import Result
 
 NO_ANSWER = "NO_ANSWER"
 

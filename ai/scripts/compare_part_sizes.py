@@ -15,15 +15,15 @@ from sqlalchemy import text
 
 from policy_rag.config import get_settings
 from policy_rag.db import build_engine
-from policy_rag.documents.index import index_documents
-from policy_rag.documents.split import SplitSettings
-from policy_rag.documents.tokens import count_tokens
-from policy_rag.evaluation.questions import Split, read_questions
-from policy_rag.evaluation.search_scores import correct_position
-from policy_rag.search.models import LocalEmbedder, LocalReranker
-from policy_rag.search.searcher import Method, Searcher
+from rag.documents.index import index_documents
+from rag.documents.split import SplitSettings
+from rag.documents.tokens import count_tokens
+from rag.evaluation.questions import Split, read_questions
+from rag.evaluation.search_scores import correct_position
+from rag.search.models import LocalEmbedder, LocalReranker
+from rag.search.searcher import Method, Searcher
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 DATABASE = "policy_rag_sizes"
 SIZES = [SplitSettings(320, 60, 20), SplitSettings(220, 40, 20)]
 
@@ -34,7 +34,7 @@ def main() -> int:
     embedder, reranker = LocalEmbedder(), LocalReranker()
     questions = [
         q
-        for q in read_questions(ROOT / "eval" / "questions.csv")
+        for q in read_questions(ROOT / "data" / "questions.csv")
         if q.answerable and q.split is Split.DEV
     ]
     rows = []

@@ -33,10 +33,11 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/policy_rag"]
+packages = ["backend/src/policy_rag", "ai/src/rag"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["ai"]  # the tests use ai/scripts too
 addopts = "-ra --strict-markers -m 'not models and not llm'"
 markers = [
     "integration: needs a real PostgreSQL with pgvector",
@@ -47,17 +48,20 @@ markers = [
 [tool.ruff]
 line-length = 100
 target-version = "py312"
+src = ["backend/src", "ai/src", "ai"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "S", "SIM", "RUF"]
 
 [tool.ruff.lint.per-file-ignores]
-"scripts/build_paper.py" = ["E501"]  # long sentences of the paper
+"ai/scripts/build_paper.py" = ["E501"]  # long sentences of the paper
 "tests/**" = ["S101", "S105", "S106"]
 
 [tool.mypy]
 strict = true
-files = ["src", "tests", "scripts"]
+files = ["backend", "ai", "tests"]
+mypy_path = ["backend/src", "ai/src", "ai"]
+explicit_package_bases = true
 
 [[tool.mypy.overrides]]
 module = ["pypdfium2.*", "reportlab.*"]

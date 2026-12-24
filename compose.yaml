@@ -1,7 +1,7 @@
 name: policy-rag
 
 x-app: &app
-  build: .
+  build: {context: ., dockerfile: backend/Dockerfile}
   image: policy-rag-api:local
   environment:
     POSTGRES_HOST: db

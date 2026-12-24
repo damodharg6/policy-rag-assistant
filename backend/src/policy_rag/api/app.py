@@ -11,13 +11,13 @@ from pydantic import BaseModel
 from sqlalchemy.exc import SQLAlchemyError
 
 from policy_rag import __version__
-from policy_rag.answers.llm import OllamaModel
-from policy_rag.answers.service import AnswerService
 from policy_rag.api.answers import Answers, DocumentList, StoredDocuments, answers_router
 from policy_rag.config import get_settings
 from policy_rag.db import Database, DatabaseCheck, DatabaseNotReadyError, build_engine
-from policy_rag.search.models import LocalEmbedder, LocalReranker
-from policy_rag.search.searcher import Searcher
+from rag.answers.llm import OllamaModel
+from rag.answers.service import AnswerService
+from rag.search.models import LocalEmbedder, LocalReranker
+from rag.search.searcher import Searcher
 
 logger = logging.getLogger(__name__)
 

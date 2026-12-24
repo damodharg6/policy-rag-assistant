@@ -9,7 +9,7 @@ from typing import Any
 
 from sqlalchemy import Engine, RowMapping, text
 
-from policy_rag.search.models import Embedder, Reranker
+from rag.search.models import Embedder, Reranker
 
 CANDIDATES = 20  # how many each search passes on to the next step
 # The re-ranker is slow, so it reads only the best of them. On 26 development questions, the

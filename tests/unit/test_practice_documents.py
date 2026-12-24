@@ -1,7 +1,7 @@
 from pathlib import Path
 
-from policy_rag.documents.catalog import read_catalog
-from policy_rag.documents.extract import read_pdf
+from rag.documents.catalog import read_catalog
+from rag.documents.extract import read_pdf
 from scripts.build_demo import DOCUMENTS, PUBLISHER, write_documents
 
 

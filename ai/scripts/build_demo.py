@@ -1,4 +1,4 @@
-"""Make the data for the demo page: web/src/demo/examples.json
+"""Make the data for the demo page: frontend/src/demo/examples.json
 
 The searches and the citation check are real: they run this project's own code on invented practice
 documents. The lines "from the model" are written by hand, so the demo can show a removed line.
@@ -18,18 +18,18 @@ from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.platypus import Flowable, PageBreak, Paragraph, SimpleDocTemplate, Spacer
 from sqlalchemy import Engine, text
 
-from policy_rag.answers.citations import check_line
 from policy_rag.config import get_settings
 from policy_rag.db import build_engine
-from policy_rag.documents.catalog import COLUMNS
-from policy_rag.documents.index import index_documents
-from policy_rag.search.models import LocalEmbedder, LocalReranker
-from policy_rag.search.searcher import Method, Searcher
+from rag.answers.citations import check_line
+from rag.documents.catalog import COLUMNS
+from rag.documents.index import index_documents
+from rag.search.models import LocalEmbedder, LocalReranker
+from rag.search.searcher import Method, Searcher
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 DATABASE = "policy_rag_demo"
-OUTPUT = ROOT / "web" / "src" / "demo" / "examples.json"
-FILM = ROOT / "web" / "src" / "demo" / "film.json"
+OUTPUT = ROOT / "frontend" / "src" / "demo" / "examples.json"
+FILM = ROOT / "frontend" / "src" / "demo" / "film.json"
 FILM_NUMBERS = 24  # how many of the 384 numbers the film draws for each part
 
 PUBLISHER = "Invented practice text, not a real rule"

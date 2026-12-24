@@ -1,6 +1,6 @@
 import pytest
 
-from policy_rag.documents.tokens import count_tokens
+from rag.documents.tokens import count_tokens
 
 pytestmark = pytest.mark.models
 

@@ -1,4 +1,4 @@
-"""Reads eval/questions.csv, the test questions checked by hand."""
+"""Reads data/questions.csv, the test questions checked by hand."""
 
 import csv
 from dataclasses import dataclass

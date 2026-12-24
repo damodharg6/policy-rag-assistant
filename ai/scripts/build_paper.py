@@ -1,4 +1,4 @@
-"""Write the paper as a PDF: web/public/paper.pdf
+"""Write the paper as a PDF: frontend/public/paper.pdf
 
 Every result is read from a file that a script has written. No number is typed here by hand, apart
 from the settings of the system itself.
@@ -32,12 +32,12 @@ from reportlab.platypus import (
     TableStyle,
 )
 
-from policy_rag.documents.catalog import read_catalog
-from policy_rag.documents.extract import read_pdf
+from rag.documents.catalog import read_catalog
+from rag.documents.extract import read_pdf
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 PAPER = ROOT / "docs" / "paper"
-OUTPUT = ROOT / "web" / "public" / "paper.pdf"
+OUTPUT = ROOT / "frontend" / "public" / "paper.pdf"
 TITLE = "Checked Citations: A Local Question-Answering Assistant for Banking Regulations"
 
 INK, MUTED, LINE, ACCENT = map(HexColor, ("#17322f", "#506461", "#c3d0cd", "#0a6255"))
@@ -548,7 +548,7 @@ def update_readme(results: dict[str, Any]) -> None:
 
 
 def main() -> int:
-    results = json.loads((ROOT / "web/src/demo/results.json").read_text(encoding="utf-8"))
+    results = json.loads((ROOT / "frontend/src/demo/results.json").read_text(encoding="utf-8"))
     day = date.fromisoformat(results["date"])
     results["day"] = f"{day.day} {day:%B %Y}"
     sizes = json.loads((PAPER / "part-sizes.json").read_text(encoding="utf-8"))

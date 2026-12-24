@@ -3,11 +3,11 @@ from dataclasses import replace
 
 import pytest
 
-from policy_rag.answers.citations import Statement
-from policy_rag.answers.llm import LanguageModelError
-from policy_rag.answers.prompt import NO_ANSWER, RULES, build_prompt
-from policy_rag.answers.service import AnswerEvent, AnswerService, Finished, Outcome, SourcesFound
-from policy_rag.search.searcher import Result
+from rag.answers.citations import Statement
+from rag.answers.llm import LanguageModelError
+from rag.answers.prompt import NO_ANSWER, RULES, build_prompt
+from rag.answers.service import AnswerEvent, AnswerService, Finished, Outcome, SourcesFound
+from rag.search.searcher import Result
 from tests.conftest import FakeModel, FakeSearch, found
 
 GOOD = [found("Records must be preserved for five years."), found("Banks verify identity.", 2.0)]

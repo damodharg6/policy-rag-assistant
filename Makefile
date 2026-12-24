@@ -39,54 +39,54 @@ logs: ## Follow the logs
 	$(COMPOSE) logs --follow
 
 env:
-	@python3 scripts/make_env.py
+	@python3 backend/make_env.py
 
 index: ## Index the PDFs listed in data/documents.csv
-	uv run python -m policy_rag.documents.index
+	uv run python -m rag.documents.index
 
 eval-search: ## Compare the four search methods
-	uv run python -m policy_rag.evaluation.search_scores
+	uv run python -m rag.evaluation.search_scores
 
 sample: ## Add three invented practice documents to try the app
-	uv run python -m scripts.sample
+	PYTHONPATH=ai uv run python -m scripts.sample
 
 sample-remove: ## Remove the practice documents
-	uv run python -m scripts.sample --remove
+	PYTHONPATH=ai uv run python -m scripts.sample --remove
 
 eval: ## Ask every development question and save the scores (needs make llm)
-	uv run python -m policy_rag.evaluation.answer_scores
+	uv run python -m rag.evaluation.answer_scores
 
 page-check: ## Pick 20 random parts to check by hand
-	uv run python -m policy_rag.documents.page_check
+	uv run python -m rag.documents.page_check
 
 install: ## Install the packages for local work
 	uv sync --locked
 	@ln -sfn "$$UV_PROJECT_ENVIRONMENT" .venv  # so that editors find Python
-	cd web && npm ci --no-fund --no-audit
+	cd frontend && npm ci --no-fund --no-audit
 
 paper: ## Write the research paper from the saved results
-	uv run python -m scripts.build_paper
+	PYTHONPATH=ai uv run python -m scripts.build_paper
 
 compare-sizes: ## Compare part sizes on the development questions (slow)
-	uv run python -m scripts.compare_part_sizes
+	PYTHONPATH=ai uv run python -m scripts.compare_part_sizes
 
 demo-data: ## Make the examples on the demo page again
-	uv run python scripts/build_demo.py
+	PYTHONPATH=ai uv run python -m scripts.build_demo
 
 web-dev: ## Website with live reload on http://127.0.0.1:5183 (needs make up)
-	cd web && npm run dev -- --host 127.0.0.1
+	cd frontend && npm run dev -- --host 127.0.0.1
 
 test-web: ## Tests of the website
-	cd web && npm test
+	cd frontend && npm test
 
 test-try: ## Test the public page with its real search model
-	cd web && npm run test:model
+	cd frontend && npm run test:model
 
 check: ## Formatting, lint and types
 	uv run python -m ruff format --check .
 	uv run python -m ruff check .
 	uv run python -m mypy
-	cd web && npm run check
+	cd frontend && npm run check
 
 test-unit: ## Fast tests, no database
 	uv run python -m pytest tests/unit

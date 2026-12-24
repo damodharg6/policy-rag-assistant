@@ -4,7 +4,7 @@ import csv
 from datetime import date
 from pathlib import Path, PurePath
 
-from policy_rag.documents.models import DocumentRecord
+from rag.documents.models import DocumentRecord
 
 COLUMNS = ["file_name", "title", "publisher", "issued_on", "topic"]
 

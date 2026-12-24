@@ -4,8 +4,8 @@ import pytest
 from sqlalchemy import URL, Engine, text
 
 from policy_rag.db import build_engine
-from policy_rag.documents.index import IndexReport, index_documents
-from policy_rag.documents.page_check import build_page_check
+from rag.documents.index import IndexReport, index_documents
+from rag.documents.page_check import build_page_check
 from tests.conftest import FakeEmbedder, MakePdf, count_words
 from tests.integration.conftest import migrate
 

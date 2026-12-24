@@ -12,11 +12,11 @@ from fastapi import FastAPI
 from reportlab.lib.pagesizes import A4
 from reportlab.pdfgen.canvas import Canvas
 
-from policy_rag.answers.service import AnswerService
 from policy_rag.api.answers import Document
 from policy_rag.api.app import create_app
 from policy_rag.db import DatabaseCheck, DatabaseStatus
-from policy_rag.search.searcher import Filters, Method, Result
+from rag.answers.service import AnswerService
+from rag.search.searcher import Filters, Method, Result
 
 MakePdf = Callable[[str, list[list[str]]], Path]
 

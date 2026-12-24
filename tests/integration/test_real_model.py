@@ -9,14 +9,14 @@ from pathlib import Path
 import pytest
 from sqlalchemy import URL
 
-from policy_rag.answers.citations import Statement
-from policy_rag.answers.llm import OllamaModel
-from policy_rag.answers.service import AnswerEvent, AnswerService, Finished, Outcome, SourcesFound
 from policy_rag.config import get_settings
 from policy_rag.db import build_engine
-from policy_rag.documents.index import index_documents
-from policy_rag.search.models import LocalEmbedder, LocalReranker
-from policy_rag.search.searcher import Searcher
+from rag.answers.citations import Statement
+from rag.answers.llm import OllamaModel
+from rag.answers.service import AnswerEvent, AnswerService, Finished, Outcome, SourcesFound
+from rag.documents.index import index_documents
+from rag.search.models import LocalEmbedder, LocalReranker
+from rag.search.searcher import Searcher
 from scripts.build_demo import write_documents
 from tests.integration.conftest import migrate
 

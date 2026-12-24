@@ -10,9 +10,9 @@ from pathlib import Path
 
 from policy_rag.config import get_settings
 from policy_rag.db import build_engine
-from policy_rag.evaluation.questions import Question, QuestionError, Split, read_questions
-from policy_rag.search.models import LocalEmbedder, LocalReranker
-from policy_rag.search.searcher import Method, Result, Searcher
+from rag.evaluation.questions import Question, QuestionError, Split, read_questions
+from rag.search.models import LocalEmbedder, LocalReranker
+from rag.search.searcher import Method, Result, Searcher
 
 TOP = 5
 
@@ -76,7 +76,7 @@ def to_markdown(scores: Sequence[SearchScore]) -> str:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--questions", type=Path, default=Path("eval/questions.csv"))
+    parser.add_argument("--questions", type=Path, default=Path("data/questions.csv"))
     parser.add_argument(
         "--final", action="store_true", help="score the held-out test questions, only at the end"
     )

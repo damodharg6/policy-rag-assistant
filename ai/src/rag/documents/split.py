@@ -5,7 +5,7 @@ from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from itertools import zip_longest
 
-from policy_rag.documents.models import Page, Part
+from rag.documents.models import Page, Part
 
 CountTokens = Callable[[str], int]
 

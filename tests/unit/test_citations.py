@@ -1,6 +1,6 @@
 import pytest
 
-from policy_rag.answers.citations import Statement, check_line, lines_of
+from rag.answers.citations import Statement, check_line, lines_of
 
 
 @pytest.mark.parametrize(

@@ -8,7 +8,7 @@ from pathlib import Path
 import pypdfium2
 import pypdfium2.raw as pdfium
 
-from policy_rag.documents.models import Page
+from rag.documents.models import Page
 
 EDGE_LINES = 3
 MIN_PAGES_FOR_REPEATS = 4

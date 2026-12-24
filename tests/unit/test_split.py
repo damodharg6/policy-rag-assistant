@@ -1,7 +1,7 @@
 import pytest
 
-from policy_rag.documents.models import Page
-from policy_rag.documents.split import SplitSettings, is_heading, split_pages
+from rag.documents.models import Page
+from rag.documents.split import SplitSettings, is_heading, split_pages
 from tests.conftest import count_words
 
 SMALL = SplitSettings(max_tokens=20, overlap_tokens=6, min_tokens=3)

@@ -5,9 +5,9 @@ from pathlib import Path
 
 from sqlalchemy import Connection, text
 
-from policy_rag.documents.models import DocumentRecord, Part
-from policy_rag.documents.split import SplitSettings
-from policy_rag.search.models import Vector
+from rag.documents.models import DocumentRecord, Part
+from rag.documents.split import SplitSettings
+from rag.search.models import Vector
 
 # Raise this when reading or splitting changes, so every document is indexed again.
 PIPELINE_VERSION = 5

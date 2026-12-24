@@ -11,15 +11,15 @@ from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 
-from policy_rag.answers.citations import Statement
-from policy_rag.answers.llm import LanguageModelError, OllamaModel
-from policy_rag.answers.service import AnswerService, Finished, Outcome, SourcesFound
 from policy_rag.config import get_settings
 from policy_rag.db import build_engine
-from policy_rag.evaluation.questions import Question, QuestionError, Split, read_questions
-from policy_rag.evaluation.search_scores import percentile_95, score_method
-from policy_rag.search.models import LocalEmbedder, LocalReranker
-from policy_rag.search.searcher import Method, Searcher
+from rag.answers.citations import Statement
+from rag.answers.llm import LanguageModelError, OllamaModel
+from rag.answers.service import AnswerService, Finished, Outcome, SourcesFound
+from rag.evaluation.questions import Question, QuestionError, Split, read_questions
+from rag.evaluation.search_scores import percentile_95, score_method
+from rag.search.models import LocalEmbedder, LocalReranker
+from rag.search.searcher import Method, Searcher
 
 
 @dataclass(frozen=True)
@@ -86,9 +86,9 @@ def to_markdown(results: Sequence[AnswerResult]) -> str:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--questions", type=Path, default=Path("eval/questions.csv"))
+    parser.add_argument("--questions", type=Path, default=Path("data/questions.csv"))
     parser.add_argument("--final", action="store_true", help="use the held-out test questions")
-    parser.add_argument("--save", type=Path, default=Path("web/src/demo/results.json"))
+    parser.add_argument("--save", type=Path, default=Path("frontend/src/demo/results.json"))
     parser.add_argument("--details", type=Path, default=Path("docs/answers-dev.md"))
     arguments = parser.parse_args()
     split = Split.TEST if arguments.final else Split.DEV

@@ -17,7 +17,7 @@ TEST_DATABASE = "policy_rag_test"
 
 
 def alembic_config(url: URL) -> Config:
-    config = Config(Path(__file__).resolve().parents[2] / "alembic.ini")
+    config = Config(Path(__file__).resolve().parents[2] / "backend" / "alembic.ini")
     config.attributes["database_url"] = url
     return config
 

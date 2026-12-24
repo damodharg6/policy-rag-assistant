@@ -3,11 +3,11 @@ from pathlib import Path
 
 import pytest
 
-from policy_rag.answers.service import Outcome
-from policy_rag.evaluation.answer_scores import AnswerResult, has_fact
-from policy_rag.evaluation.questions import Question, QuestionError, Split, read_questions
-from policy_rag.evaluation.search_scores import correct_position, percentile_95
-from policy_rag.search.searcher import Result, merge_rankings
+from rag.answers.service import Outcome
+from rag.evaluation.answer_scores import AnswerResult, has_fact
+from rag.evaluation.questions import Question, QuestionError, Split, read_questions
+from rag.evaluation.search_scores import correct_position, percentile_95
+from rag.search.searcher import Result, merge_rankings
 
 
 def test_a_part_found_by_both_searches_beats_first_place_in_one() -> None:
@@ -63,7 +63,7 @@ def test_refuses_wrong_rows(tmp_path: Path, row: str) -> None:
 
 
 def test_the_questions_in_the_repository_are_valid() -> None:
-    read_questions(Path(__file__).resolve().parents[2] / "eval" / "questions.csv")
+    read_questions(Path(__file__).resolve().parents[2] / "data" / "questions.csv")
 
 
 @pytest.mark.parametrize(

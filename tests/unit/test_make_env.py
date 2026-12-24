@@ -2,7 +2,7 @@ import importlib.util
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-spec = importlib.util.spec_from_file_location("make_env", ROOT / "scripts" / "make_env.py")
+spec = importlib.util.spec_from_file_location("make_env", ROOT / "backend" / "make_env.py")
 assert spec is not None and spec.loader is not None
 module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
