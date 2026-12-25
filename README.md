@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/damodharg6/policy-rag-assistant/actions/workflows/ci.yml/badge.svg)](https://github.com/damodharg6/policy-rag-assistant/actions/workflows/ci.yml)
 
+Developed by [Giddaluru Damodhar](https://github.com/damodharg6) · [MIT License](LICENSE)
+
 Ask a question about Reserve Bank of India (RBI) rules in plain English. Get an answer with the exact
 document and page for every sentence, or an honest "I don't know".
 
@@ -261,3 +263,11 @@ technical report and not peer reviewed.
 - Tables are read as plain lines of text, so their columns are lost.
 - It is a single-user app for your own computer. It has no login.
 - Tested on one Mac so far: Apple M2, 16 GB RAM.
+
+## License
+
+The code has the [MIT License](LICENSE). The RBI documents are not part of it and are not in this repository: they
+belong to the Reserve Bank of India, and you download them from its website. The language and search models are downloaded
+too, and each has its own license.
+
+Developed by [Giddaluru Damodhar](https://github.com/damodharg6), final-year B.Tech student in Computer Science.
